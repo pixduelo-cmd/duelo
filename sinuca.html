@@ -43,7 +43,7 @@
 'use strict';
 const canvas=document.getElementById('mesa'),ctx=canvas.getContext('2d');
 const status=document.getElementById('aviso'),groupStatus=document.getElementById('grupos'),shootButton=document.getElementById('tacada'),slider=document.getElementById('forca'),powerOut=document.getElementById('valorForca');
-const W=canvas.width,H=canvas.height,R=15,POCKET_R=25,POCKET_CAPTURE_R=34,MAX_PULL=170,AIM_LEN=520;
+const W=canvas.width,H=canvas.height,R=15,POCKET_R=22,POCKET_CAPTURE_R=32,MAX_PULL=170,AIM_LEN=520;
 const pockets=[{x:55,y:55},{x:500,y:55},{x:945,y:55},{x:55,y:505},{x:500,y:505},{x:945,y:505}];
 const bounds={left:84,right:916,top:84,bottom:476};
 const colours={1:'#f1c23e',2:'#397db5',3:'#d95a4c',4:'#8c55a2',5:'#ed8b35',6:'#2f9858',7:'#8b3538',8:'#171a20',9:'#f1c23e',10:'#397db5',11:'#d95a4c',12:'#8c55a2',13:'#ed8b35',14:'#2f9858',15:'#8b3538'};
@@ -179,17 +179,72 @@ function computerShot(){if(current!=='cpu'||gameOver||moving||onlineMode)return;
   let best=null;for(const target of targets)for(const p of pockets){let vx=p.x-target.x,vy=p.y-target.y,d=Math.hypot(vx,vy)||1;const tx=target.x-vx/d*(R*1.9),ty=target.y-vy/d*(R*1.9),a=Math.atan2(ty-c.y,tx-c.x),dist=Math.hypot(tx-c.x,ty-c.y);if(!best||dist<best.dist)best={a,dist};}
   const angle=best?best.a+(Math.random()-.5)*.12:0;strike(c,Math.cos(angle),Math.sin(angle),8.0);}
 function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
-function drawTable(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#4b321d';roundRect(ctx,20,20,960,520,24);ctx.fill();ctx.strokeStyle='#967142';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#167448';roundRect(ctx,55,55,890,450,16);ctx.fill();ctx.strokeStyle='#d4ae6a';ctx.lineWidth=7;ctx.stroke();for(const p of pockets){ctx.save();
-    // Caçapa encaixada na borda: metade sobre o pano e metade sobre a madeira.
-    ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=9;ctx.shadowOffsetY=2;
-    ctx.beginPath();ctx.fillStyle='#24140b';ctx.arc(p.x,p.y,POCKET_R+5,0,Math.PI*2);ctx.fill();
-    ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-    ctx.beginPath();ctx.fillStyle='#050608';ctx.arc(p.x,p.y,POCKET_R,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.strokeStyle='rgba(190,142,78,.95)';ctx.lineWidth=2.5;ctx.arc(p.x,p.y,POCKET_R+2,0,Math.PI*2);ctx.stroke();
-    // pequeno ressalto de borracha verde junto à boca da caçapa
-    ctx.beginPath();ctx.strokeStyle='rgba(9,78,43,.95)';ctx.lineWidth=5;ctx.arc(p.x,p.y,POCKET_R+6,0,Math.PI*2);ctx.stroke();
-    ctx.restore();}
-  ctx.globalAlpha=.3;ctx.strokeStyle='#f3d38a';ctx.setLineDash([5,8]);ctx.beginPath();ctx.moveTo(270,84);ctx.lineTo(270,476);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+function drawTable(){
+  ctx.clearRect(0,0,W,H);
+  ctx.save();
+  // Estrutura inspirada na geometria clássica de uma mesa de pool:
+  // moldura de madeira larga, pano rebaixado, almofadas segmentadas e seis bolsas.
+  const wood=ctx.createLinearGradient(0,0,0,H);
+  wood.addColorStop(0,'#9a6840'); wood.addColorStop(.28,'#744827'); wood.addColorStop(.7,'#55321d'); wood.addColorStop(1,'#351d10');
+  roundRect(ctx,18,18,964,524,26); ctx.fillStyle=wood; ctx.fill();
+  ctx.strokeStyle='rgba(255,224,185,.28)'; ctx.lineWidth=2; ctx.stroke();
+
+  // Rebaixo interno e pano.
+  roundRect(ctx,43,43,914,474,21); ctx.fillStyle='rgba(20,9,3,.42)'; ctx.fill();
+  const cloth=ctx.createRadialGradient(500,280,90,500,280,610);
+  cloth.addColorStop(0,'#1d9462'); cloth.addColorStop(.55,'#11764f'); cloth.addColorStop(1,'#08472f');
+  ctx.fillStyle=cloth; ctx.fillRect(55,55,890,450);
+
+  // Almofadas verdes segmentadas: as interrupções criam a abertura real das seis bolsas.
+  function cushion(x1,y1,x2,y2,nx,ny){
+    const thick=17,cut=9,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+    ctx.beginPath();
+    ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+    ctx.lineTo(x2+nx*thick-ux*cut,y2+ny*thick-uy*cut);
+    ctx.lineTo(x1+nx*thick+ux*cut,y1+ny*thick+uy*cut); ctx.closePath();
+    const g=ctx.createLinearGradient(x1,y1,x1+nx*thick,y1+ny*thick);
+    g.addColorStop(0,'#15916a'); g.addColorStop(.5,'#0e6b48'); g.addColorStop(1,'#084b31');
+    ctx.fillStyle=g; ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.13)'; ctx.lineWidth=1.5; ctx.stroke();
+  }
+  cushion(55+31,55,500-31,55,0,-1); cushion(500+31,55,945-31,55,0,-1);
+  cushion(55+31,505,500-31,505,0,1); cushion(500+31,505,945-31,505,0,1);
+  cushion(55,55+31,55,505-31,-1,0); cushion(945,55+31,945,505-31,1,0);
+
+  // Sombra interna do pano, dando sensação de mesa encaixada na moldura.
+  const shTop=ctx.createLinearGradient(0,55,0,82); shTop.addColorStop(0,'rgba(0,0,0,.34)'); shTop.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=shTop; ctx.fillRect(55,55,890,27);
+  const shBottom=ctx.createLinearGradient(0,505,0,478); shBottom.addColorStop(0,'rgba(0,0,0,.34)'); shBottom.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=shBottom; ctx.fillRect(55,478,890,27);
+  const shLeft=ctx.createLinearGradient(55,0,82,0); shLeft.addColorStop(0,'rgba(0,0,0,.28)'); shLeft.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=shLeft; ctx.fillRect(55,55,27,450);
+  const shRight=ctx.createLinearGradient(945,0,918,0); shRight.addColorStop(0,'rgba(0,0,0,.28)'); shRight.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=shRight; ctx.fillRect(918,55,27,450);
+
+  // Bolsas: boca larga/ovalada encaixada na interrupção da almofada, não um círculo solto sobre o pano.
+  for(const p of pockets){
+    const corner=(p.x<100||p.x>900) && (p.y<100||p.y>460);
+    const rx=corner?29:25, ry=corner?25:21;
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    if(p.x<100&&p.y<100)ctx.rotate(-Math.PI/4);
+    else if(p.x>900&&p.y<100)ctx.rotate(Math.PI/4);
+    else if(p.x<100&&p.y>460)ctx.rotate(Math.PI/4);
+    else if(p.x>900&&p.y>460)ctx.rotate(-Math.PI/4);
+    ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=10; ctx.shadowOffsetY=3;
+    ctx.beginPath(); ctx.ellipse(0,0,rx+5,ry+5,0,0,Math.PI*2); ctx.fillStyle='rgba(22,10,4,.65)'; ctx.fill();
+    ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    const pg=ctx.createRadialGradient(-5,-5,2,0,0,rx);
+    pg.addColorStop(0,'#000'); pg.addColorStop(.72,'#030506'); pg.addColorStop(1,'#171b1c');
+    ctx.beginPath(); ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2); ctx.fillStyle=pg; ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.11)'; ctx.lineWidth=1.4; ctx.stroke();
+    ctx.restore();
+  }
+  // Pequenos pontos de referência e linha de saída.
+  ctx.globalAlpha=.22; ctx.strokeStyle='#f4d58f'; ctx.setLineDash([5,8]); ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(270,84); ctx.lineTo(270,476); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
+  ctx.restore();
+}
 function drawCueGuide(c,dir,pull){
   const ux=dir.x,uy=dir.y;
   const guide=rayGuide(c,ux,uy);
