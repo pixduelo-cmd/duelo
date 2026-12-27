@@ -12,7 +12,9 @@
 .online-room strong,.online-room small{display:block}.online-room strong{margin-top:4px}.online-room small{color:#718078;margin-top:3px}
 .online-actions{display:flex;gap:8px;align-items:center}.online-actions input{width:90px;padding:11px 10px;border:1px solid #dce7df;border-radius:10px;text-transform:uppercase;font-weight:800;letter-spacing:2px}
 .online-actions .secondary{background:#f3f7f4;color:#174333}.online-wait{display:none;margin-top:7px;color:#2d7158;font-weight:800}
-.online-room.waiting .online-wait{display:block}@media(max-width:720px){.online-room{display:block}.online-actions{margin-top:12px;flex-wrap:wrap}.online-actions input{flex:1}}
+ .online-room.waiting .online-wait{display:block}
+#aviso.xeque-alerta{font-weight:900;font-size:1.15rem;color:#b42318;background:#fff1f0;border:2px solid #f2b8b5;border-radius:12px;padding:12px 14px}
+#aviso.mate-alerta{font-weight:900;font-size:1.2rem;color:#7f1d1d;background:#ffe4e4;border:2px solid #ef9a9a;border-radius:12px;padding:12px 14px}@media(max-width:720px){.online-room{display:block}.online-actions{margin-top:12px;flex-wrap:wrap}.online-actions input{flex:1}}
 </style></head>
 <body data-game="duelopix-xadrez">
 <header class="site-header">
@@ -110,7 +112,9 @@ function tela(){
   b.onclick=()=>toque(casa);$('tab').append(b)
  }));
  const vez=jogo.turn(),localTurn=onlineMode?vez===localColor:vez==='w';
- $('aviso').textContent=jogo.in_checkmate()?(vez===localColor?'Xeque-mate. Venceste!':'Xeque-mate. Perdeste.'):(jogo.in_draw()||jogo.in_stalemate()||jogo.in_threefold_repetition()?'Empate.':onlineMode?(localTurn?(jogo.in_check()?'Estás em xeque. É a tua vez.':'É a tua vez.'):'É a vez do adversário.'):(vez==='w'?(jogo.in_check()?'Estás em xeque.':'É a tua vez, com as brancas.'):'O computador está a pensar.'));
+ const aviso=$('aviso'),mate=jogo.in_checkmate(),xeque=!mate&&jogo.in_check(),empate=jogo.in_draw()||jogo.in_stalemate()||jogo.in_threefold_repetition();
+ aviso.classList.toggle('xeque-alerta',xeque);aviso.classList.toggle('mate-alerta',mate);
+ aviso.textContent=mate?(vez===localColor?'♚ XEQUE-MATE! O teu rei está em mate.':'♚ XEQUE-MATE! O rei adversário está em mate.'):(empate?'Empate.':xeque?(vez===localColor?'⚠ XEQUE! O teu rei está em xeque. É a tua vez.':'⚠ XEQUE! O rei adversário está em xeque.'):(onlineMode?(localTurn?'É a tua vez.':'É a vez do adversário.'):(vez==='w'?'É a tua vez, com as brancas.':'O computador está a pensar.')));
 }
 $('nova').onclick=nova;
 const initialRoom=new URLSearchParams(location.search).get('room');if(initialRoom)setTimeout(()=>connectRoom(initialRoom,false),0);
