@@ -69,7 +69,8 @@
     return true;
   }
   function play(i) {
-    if (over || busy || cells[i] || (window.DP_ONLINE && !window.DP_READY)) return;
+    const next = cells.filter(Boolean).length % 2 === 0 ? 'X' : 'O';
+    if (over || busy || cells[i] || (window.DP_ONLINE && (!window.DP_READY || next !== human))) return;
     cells[i] = human;
     render();
     if (finish()) return;
@@ -111,5 +112,10 @@
   troca.addEventListener('click', () => reset(human === 'X' ? 'O' : 'X'));
   acoes.append(nova, troca);
   window.DP_RESET = () => reset(window.DP_SIDE || human);
+  window.DP_GAME={
+    setSide(side){human=side==='O'?'O':'X';},
+    getState(){return {cells,over,busy,stats,human};},
+    setState(st){cells=st.cells||cells;over=!!st.over;busy=false;stats=st.stats||stats;render();label();}
+  };
   reset();
 })();
