@@ -43,12 +43,13 @@
 'use strict';
 const canvas=document.getElementById('mesa'),ctx=canvas.getContext('2d');
 const status=document.getElementById('aviso'),groupStatus=document.getElementById('grupos'),shootButton=document.getElementById('tacada'),slider=document.getElementById('forca'),powerOut=document.getElementById('valorForca');
-const W=canvas.width,H=canvas.height,M=70,R=11.25,AIM_LEN=520,MAX_PULL=170;
+const W=canvas.width,H=canvas.height,M=70,R=12.5,AIM_LEN=520,MAX_PULL=170;
 const PLAY_W=1000,PLAY_H=500;
 const cacapas=[[-9,-9,25],[500,-26,24],[1009,-9,25],[-9,509,25],[500,526,24],[1009,509,25]];
 const cima=[[[4,-22],[32,0],[475,0],[480.5,-22]],[[519.5,-22],[525,0],[968,0],[996,-22]]];
 const tabelas=[...cima,...cima.map(t=>t.map(([x,y])=>[x,500-y])),[[-22,4],[0,32],[0,468],[-22,496]],[[1022,4],[1000,32],[1000,468],[1022,496]]];
 const pockets=cacapas.map(([x,y,r])=>({x,y,r}));
+const POCKET_CAPTURE_R=25;
 const bounds={left:0,right:PLAY_W,top:0,bottom:PLAY_H};
 const colours={1:'#f1c23e',2:'#397db5',3:'#d95a4c',4:'#8c55a2',5:'#ed8b35',6:'#2f9858',7:'#8b3538',8:'#171a20',9:'#f1c23e',10:'#397db5',11:'#d95a4c',12:'#8c55a2',13:'#ed8b35',14:'#2f9858',15:'#8b3538'};
 let balls=[],aim={x:735,y:280},moving=false,current='player',score={player:0,cpu:0},pottedBalls=[],eightDropped=false,cueDropped=false,eightEligible=false,settleFrames=0,gameOver=false,cpuTimer=null,lastTime=0,groups={player:null,cpu:null},ballInHand=false,placementMode=false,dragShot=null;
@@ -184,114 +185,41 @@ function computerShot(){if(current!=='cpu'||gameOver||moving||onlineMode)return;
   const angle=best?best.a+(Math.random()-.5)*.12:0;strike(c,Math.cos(angle),Math.sin(angle),8.0);}
 function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function circulo(x,y,r,cor){ctx.fillStyle=cor;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function degrade(x,y,r1,r2,c1,c2){const g=ctx.createRadialGradient(x,y,r1,x,y,r2);g.addColorStop(0,c1);g.addColorStop(1,c2);return g;}
+function caixa(x,y,w,h,raio,cor){ctx.fillStyle=cor;ctx.beginPath();ctx.roundRect(x,y,w,h,raio);ctx.fill();}
 function desenharMesa(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1140,640);
-  ctx.fillStyle='#5a2f16';ctx.beginPath();ctx.roundRect(0,0,1140,640,36);ctx.fill();
-  ctx.translate(M,M);ctx.fillStyle='#1f8a5b';ctx.fillRect(-22,-22,1044,544);
-  for(const [x,y,r] of cacapas){circulo(x,y,r+4,'#2b2b2b');circulo(x,y,r,'#050505');}
-  ctx.fillStyle='#14704a';for(const t of tabelas){ctx.beginPath();t.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();}
-  for(const x of [125,250,375,625,750,875]){circulo(x,-46,4,'#eadfc0');circulo(x,546,4,'#eadfc0');}
-  for(const y of [125,250,375]){circulo(-46,y,4,'#eadfc0');circulo(1046,y,4,'#eadfc0');}
+  const madeira=ctx.createLinearGradient(0,0,0,640);madeira.addColorStop(0,'#8a5028');madeira.addColorStop(.5,'#5a2f16');madeira.addColorStop(1,'#3d1f0e');
+  caixa(0,0,1140,640,36,madeira);caixa(44,44,1052,552,16,'#c8955a');
+  ctx.translate(M,M);
+  ctx.fillStyle=degrade(500,250,50,600,'#2aa36d','#10603f');ctx.fillRect(-23,-23,1046,546);
+  for(const [x,y,r] of cacapas){circulo(x,y,r+5,degrade(x,y,r,r+5,'#111','#8d7b68'));circulo(x,y,r,degrade(x,y,2,r,'#000','#1c1c1c'));}
+  for(const t of tabelas){ctx.beginPath();t.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle='#14704a';ctx.fill();ctx.beginPath();ctx.moveTo(...t[1]);ctx.lineTo(...t[2]);ctx.strokeStyle='#5fd0a0';ctx.lineWidth=2;ctx.stroke();}
+  for(const x of [125,250,375,625,750,875]){circulo(x,-46,4,'#f3ead2');circulo(x,546,4,'#f3ead2');}
+  for(const y of [125,250,375]){circulo(-46,y,4,'#f3ead2');circulo(1046,y,4,'#f3ead2');}
   ctx.strokeStyle='#ffffff40';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(250,0);ctx.lineTo(250,500);ctx.stroke();circulo(750,250,3,'#ffffff60');
 }
 function drawTable(){desenharMesa();}
 function colidirTabelas(b){
-  for(const t of tabelas)for(let i=0;i<3;i++){
-    const [ax,ay]=t[i],[cx,cy]=t[i+1],sx=cx-ax,sy=cy-ay;
-    const k=Math.max(0,Math.min(1,((b.x-ax)*sx+(b.y-ay)*sy)/(sx*sx+sy*sy)));
-    const dx=b.x-(ax+k*sx),dy=b.y-(ay+k*sy),d=Math.hypot(dx,dy);
-    if(d>=R||d===0)continue;
-    const nx=dx/d,ny=dy/d,v=b.vx*nx+b.vy*ny;b.x+=nx*(R-d);b.y+=ny*(R-d);
-    if(v<0){b.vx-=1.8*v*nx;b.vy-=1.8*v*ny;}
-  }
+  for(const t of tabelas)for(let i=0;i<3;i++){const [ax,ay]=t[i],[cx,cy]=t[i+1],sx=cx-ax,sy=cy-ay,k=Math.max(0,Math.min(1,((b.x-ax)*sx+(b.y-ay)*sy)/(sx*sx+sy*sy))),dx=b.x-(ax+k*sx),dy=b.y-(ay+k*sy),d=Math.hypot(dx,dy);if(d>=R||d===0)continue;const nx=dx/d,ny=dy/d,v=b.vx*nx+b.vy*ny;b.x+=nx*(R-d);b.y+=ny*(R-d);if(v<0){b.vx-=1.8*v*nx;b.vy-=1.8*v*ny;}}
 }
 function caiu(b){return cacapas.some(([x,y,r])=>Math.hypot(b.x-x,b.y-y)<r);}
-function fimDaMira(branca,angulo,bolas){
-  const dx=Math.cos(angulo),dy=Math.sin(angulo);let t=1200;
-  if(dx)t=Math.min(t,((dx>0?PLAY_W-R:R)-branca.x)/dx);
-  if(dy)t=Math.min(t,((dy>0?PLAY_H-R:R)-branca.y)/dy);
-  for(const b of bolas){if(b===branca||b.fora)continue;const ox=b.x-branca.x,oy=b.y-branca.y,p=ox*dx+oy*dy,q=4*R*R-(ox*ox+oy*oy-p*p);if(p>0&&q>0)t=Math.min(t,p-Math.sqrt(q));}
-  return{x:branca.x+dx*t,y:branca.y+dy*t};
+function linha(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+function desenharGuia(branca,angulo,bolas){
+  const dx=Math.cos(angulo),dy=Math.sin(angulo);let t=1200,alvo=null;
+  if(dx)t=Math.min(t,((dx>0?1000-R:R)-branca.x)/dx);
+  if(dy)t=Math.min(t,((dy>0?500-R:R)-branca.y)/dy);
+  for(const b of bolas){if(b===branca||b.fora)continue;const ox=b.x-branca.x,oy=b.y-branca.y,p=ox*dx+oy*dy,q=4*R*R-(ox*ox+oy*oy-p*p);if(p>0&&q>0&&p-Math.sqrt(q)<t){t=p-Math.sqrt(q);alvo=b;}}
+  const x=branca.x+dx*t,y=branca.y+dy*t;
+  ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;linha(branca.x+dx*R,branca.y+dy*R,x-dx*R,y-dy*R);
+  ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.stroke();
+  if(!alvo)return;
+  const nx=(alvo.x-x)/(2*R),ny=(alvo.y-y)/(2*R),frente=dx*nx+dy*ny,c=90*frente;
+  linha(alvo.x,alvo.y,alvo.x+nx*c,alvo.y+ny*c);
+  linha(x,y,x+(dx-nx*frente)*60,y+(dy-ny*frente)*60);
 }
-function drawCueGuide(c,dir,pull){
-  const ux=dir.x,uy=dir.y;
-  const guide=rayGuide(c,ux,uy);
-  const pullLen=Math.max(24,Math.min(170,pull||0));
-
-  // Taco: fica atrás da branca e acompanha exatamente a direção da tacada.
-  // A linha de trajetória permanece separada, fina e branca.
-  ctx.save();
-  const cueStart=pullLen>24?pullLen+R+8:72;
-  const cueEnd=cueStart+150;
-  const sx=c.x-ux*cueStart,sy=c.y-uy*cueStart;
-  const ex=c.x-ux*cueEnd,ey=c.y-uy*cueEnd;
-  const px=-uy,py=ux;
-
-  ctx.lineCap='round';
-  ctx.strokeStyle='rgba(67,38,18,.95)';
-  ctx.lineWidth=7;
-  ctx.beginPath();
-  ctx.moveTo(sx+px*1.8,sy+py*1.8);
-  ctx.lineTo(ex+px*.6,ey+py*.6);
-  ctx.stroke();
-
-  ctx.strokeStyle='rgba(214,161,87,.98)';
-  ctx.lineWidth=4.5;
-  ctx.beginPath();
-  ctx.moveTo(sx,sy);
-  ctx.lineTo(ex,ey);
-  ctx.stroke();
-
-  ctx.strokeStyle='rgba(248,232,190,.98)';
-  ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.moveTo(sx,sy);
-  ctx.lineTo(c.x-ux*(R+3),c.y-uy*(R+3));
-  ctx.stroke();
-  ctx.restore();
-
-  // Trajetória fina e branca.
-  ctx.save();
-  ctx.strokeStyle='rgba(255,255,255,.95)';
-  ctx.lineWidth=1.5;
-  ctx.lineCap='round';
-  ctx.beginPath();
-  ctx.moveTo(c.x+ux*(R+2),c.y+uy*(R+2));
-  ctx.lineTo(guide.x,guide.y);
-  ctx.stroke();
-  ctx.restore();
-
-  // Marca o ponto de contato/linha da bola-alvo.
-  const ownGroup=groups[current];
-  if(ownGroup){
-    const target=balls
-      .filter(b=>!b.cue&&!b.eight&&b.group&&b.group!==ownGroup)
-      .map(b=>{
-        const vx=b.x-c.x,vy=b.y-c.y;
-        const t=vx*ux+vy*uy;
-        const side=Math.abs(vx*uy-vy*ux);
-        return{b,t,side};
-      })
-      .filter(o=>o.t>R*2&&o.side<R*1.35)
-      .sort((a,b)=>a.t-b.t)[0];
-
-    if(target&&target.t<=Math.hypot(guide.x-c.x,guide.y-c.y)+R*2){
-      const x=target.b.x,y=target.b.y;
-      ctx.save();
-      ctx.strokeStyle='rgba(255,255,255,.95)';
-      ctx.lineWidth=1.5;
-      ctx.lineCap='round';
-      ctx.beginPath();
-      ctx.moveTo(x-7,y-7);
-      ctx.lineTo(x+7,y+7);
-      ctx.moveTo(x+7,y-7);
-      ctx.lineTo(x-7,y+7);
-      ctx.stroke();
-      ctx.restore();
-    }
-  }
-}
-function rayGuide(c,ux,uy){return fimDaMira(c,Math.atan2(uy,ux),balls);}
+function fimDaMira(branca,angulo,bolas){const dx=Math.cos(angulo),dy=Math.sin(angulo);let t=1200;if(dx)t=Math.min(t,((dx>0?PLAY_W-R:R)-branca.x)/dx);if(dy)t=Math.min(t,((dy>0?PLAY_H-R:R)-branca.y)/dy);for(const b of bolas){if(b===branca||b.fora)continue;const ox=b.x-branca.x,oy=b.y-branca.y,p=ox*dx+oy*dy,q=4*R*R-(ox*ox+oy*oy-p*p);if(p>0&&q>0)t=Math.min(t,p-Math.sqrt(q));}return{x:branca.x+dx*t,y:branca.y+dy*t};}
+function drawCueGuide(c,dir,pull){const ux=dir.x,uy=dir.y;ctx.save();const pullLen=Math.max(24,Math.min(MAX_PULL,pull||0)),cueStart=pullLen+R+8,cueEnd=cueStart+150,sx=c.x-ux*cueStart,sy=c.y-uy*cueStart,ex=c.x-ux*cueEnd,ey=c.y-uy*cueEnd,px=-uy,py=ux;ctx.lineCap='round';ctx.strokeStyle='rgba(67,38,18,.95)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(sx+px*1.8,sy+py*1.8);ctx.lineTo(ex+px*.6,ey+py*.6);ctx.stroke();ctx.strokeStyle='rgba(214,161,87,.98)';ctx.lineWidth=4.5;linha(sx,sy,ex,ey);ctx.strokeStyle='rgba(248,232,190,.98)';ctx.lineWidth=2;linha(sx,sy,c.x-ux*(R+3),c.y-uy*(R+3));ctx.restore();ctx.save();desenharGuia(c,Math.atan2(uy,ux),balls);ctx.restore();}
 function draw(){drawTable();for(const b of balls)drawBall(b);
   if(placementMode&&!cue()){const x=Math.max(bounds.left+R,Math.min(bounds.right-R,aim.x)),y=Math.max(bounds.top+R,Math.min(bounds.bottom-R,aim.y));ctx.globalAlpha=.5;ctx.beginPath();ctx.fillStyle='#fffdf4';ctx.arc(x,y,R,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#ffcf3f';ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(x,y,R+4,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
   const c=cue();if(c&&current===localPlayer&&!moving&&!gameOver&&!placementMode){const dx=aim.x-c.x,dy=aim.y-c.y,len=Math.hypot(dx,dy)||1;drawCueGuide(c,{x:dx/len,y:dy/len},dragShot&&dragShot.dir&&dragShot.moved?dragShot.power*MAX_PULL:0);}}
