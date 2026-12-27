@@ -108,7 +108,7 @@ function groupText(){if(groups.player===null)return'Grupos ainda por atribuir: a
 function ballTray(group){
   if(!group)return '<span class="tray-empty">—</span>';
   const ids=balls.filter(b=>!b.cue&&!b.eight&&b.group===group).sort((a,b)=>(a.id||0)-(b.id||0));
-  return ids.map(b=>'<span class="tray-ball '+(group==='stripe'?'stripe':'solid')+'" title="Bola '+b.id+'"><i></i></span>').join('')||'<span class="tray-empty">Limpas ✓</span>';
+  return ids.map(b=>'<span class="tray-ball '+(group==='stripe'?'stripe':'solid')+'" style="color:'+(colours[b.id]||'#777')+'" title="Bola '+b.id+'"><i></i></span>').join('')||'<span class="tray-empty">Limpas ✓</span>';
 }
 function syncUI(message){
   document.getElementById('pJogador').textContent=score.player;
