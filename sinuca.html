@@ -43,8 +43,8 @@
 'use strict';
 const canvas=document.getElementById('mesa'),ctx=canvas.getContext('2d');
 const status=document.getElementById('aviso'),groupStatus=document.getElementById('grupos'),shootButton=document.getElementById('tacada'),slider=document.getElementById('forca'),powerOut=document.getElementById('valorForca');
-const W=canvas.width,H=canvas.height,R=15,POCKET_R=22,POCKET_CAPTURE_R=32,MAX_PULL=170,AIM_LEN=520;
-const pockets=[{x:55,y:55},{x:500,y:55},{x:945,y:55},{x:55,y:505},{x:500,y:505},{x:945,y:505}];
+const W=canvas.width,H=canvas.height,R=15,POCKET_R=22,POCKET_CAPTURE_R=46,MAX_PULL=170,AIM_LEN=520;
+const pockets=[{x:58,y:58},{x:500,y:55},{x:942,y:58},{x:58,y:502},{x:500,y:505},{x:942,y:502}];
 const bounds={left:84,right:916,top:84,bottom:476};
 const colours={1:'#f1c23e',2:'#397db5',3:'#d95a4c',4:'#8c55a2',5:'#ed8b35',6:'#2f9858',7:'#8b3538',8:'#171a20',9:'#f1c23e',10:'#397db5',11:'#d95a4c',12:'#8c55a2',13:'#ed8b35',14:'#2f9858',15:'#8b3538'};
 let balls=[],aim={x:735,y:280},moving=false,current='player',score={player:0,cpu:0},pottedBalls=[],eightDropped=false,cueDropped=false,eightEligible=false,settleFrames=0,gameOver=false,cpuTimer=null,lastTime=0,groups={player:null,cpu:null},ballInHand=false,placementMode=false,dragShot=null;
