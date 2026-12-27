@@ -17,10 +17,10 @@
 <nav class="topnav" aria-label="Navegação principal"><a href="index.html">DueloPix</a><span><a href="duelopix-domino.html">Dominó</a><a href="duelopix-xadrez.html">Xadrez</a><a href="sinuca.html" aria-current="page">Sinuca</a></span></nav>
 <div class="wrap">
   <div class="placar"><div><h1>Sinuca contra o computador</h1><p class="dica">Uma versão simplificada de bilhar, sem dinheiro. Aponte na mesa e escolha a força da tacada.</p></div><div class="scores" aria-label="Pontuação"><div class="score">Você: <strong id="pJogador">0</strong></div><div class="score">Computador: <strong id="pCpu">0</strong></div></div></div>
-  <p id="aviso" aria-live="polite">Aponte a tacada e carregue em “Jogar tacada”.</p>
-  <div class="mesa"><canvas id="mesa" width="1000" height="560" aria-label="Mesa de bilhar. Mova o cursor para apontar a tacada."></canvas></div>
+  <p id="aviso" aria-live="polite">Arraste para trás e largue para controlar a direção e a força.</p>
+  <div class="mesa"><canvas id="mesa" width="1000" height="560" aria-label="Mesa de bilhar. Arraste para trás e largue para jogar a tacada."></canvas></div>
   <div class="controls"><div class="power"><label for="forca">Força</label><input id="forca" type="range" min="20" max="100" value="65"><output id="valorForca" for="forca">65%</output></div><button id="tacada" class="acao">Jogar tacada</button></div>
-  <p class="dica"><span class="pill">Como jogar</span> Aponte com o rato ou toque na mesa. Cada bola normal encaçapada vale um ponto e mantém a vez. Encaçapar a bola 8 antes das restantes faz perder; depois das restantes, ganha.</p>
+  <p class="dica"><span class="pill">Como jogar</span> Na mesa, arraste para trás e largue: quanto mais puxar, mais forte será a tacada. O slider e o botão permitem jogar em modo alternativo. Cada bola normal encaçapada vale um ponto e mantém a vez. Encaçapar a bola 8 antes das restantes faz perder; depois das restantes, ganha.</p>
 </div>
 </main>
 <script>
@@ -32,12 +32,15 @@ const W=canvas.width,H=canvas.height,R=11,POCKET_R=30;
 const pockets=[{x:68,y:68},{x:500,y:68},{x:932,y:68},{x:68,y:492},{x:500,y:492},{x:932,y:492}];
 const bounds={left:82,right:918,top:82,bottom:478};
 let balls=[],aim={x:700,y:280},moving=false,current='player',score={player:0,cpu:0},potted=0,eightDropped=false,settleFrames=0,gameOver=false,cpuTimer=null,lastTime=0;
+let dragShot=null;
 const cue=()=>balls.find(b=>b.cue);
 function reset(){shootButton.textContent='Jogar tacada';shootButton.onclick=null;clearTimeout(cpuTimer);balls=[];score={player:0,cpu:0};potted=0;eightDropped=false;settleFrames=0;gameOver=false;moving=false;current='player';balls.push({x:270,y:280,vx:0,vy:0,cue:true});let id=1;for(let col=0;col<4;col++)for(let row=0;row<=col;row++){const isEight=id===5;balls.push({x:690+col*23,y:280+(row-col/2)*24,vx:0,vy:0,id:id++,eight:isEight});}aim={x:735,y:280};syncUI('Aponte a tacada e carregue em “Jogar tacada”.');draw();}
 function syncUI(message){document.getElementById('pJogador').textContent=score.player;document.getElementById('pCpu').textContent=score.cpu;if(message)status.textContent=message;shootButton.disabled=moving||current!=='player'||gameOver;}
 function posFromEvent(e){const rect=canvas.getBoundingClientRect();return{x:(e.clientX-rect.left)*W/rect.width,y:(e.clientY-rect.top)*H/rect.height};}
-canvas.addEventListener('pointermove',e=>{if(current==='player'&&!moving&&!gameOver)aim=posFromEvent(e);});
-canvas.addEventListener('pointerdown',e=>{if(current==='player'&&!moving&&!gameOver){aim=posFromEvent(e);draw();}});
+canvas.addEventListener('pointermove',e=>{if(current!=='player'||moving||gameOver)return;const p=posFromEvent(e);if(dragShot&&dragShot.pointerId===e.pointerId){dragShot.current=p;const dx=dragShot.start.x-p.x,dy=dragShot.start.y-p.y,len=Math.hypot(dx,dy);if(len>8){dragShot.moved=true;const c=cue(),pct=Math.max(20,Math.round(Math.min(len,170)/170*100));if(c&&len){aim={x:c.x+dx/len*130,y:c.y+dy/len*130};slider.value=pct;powerOut.value=pct+'%';powerOut.textContent=pct+'%';}}draw();return;}aim=p;draw();});
+canvas.addEventListener('pointerdown',e=>{if(current==='player'&&!moving&&!gameOver){const p=posFromEvent(e);dragShot={start:p,current:p,pointerId:e.pointerId,moved:false};canvas.setPointerCapture(e.pointerId);status.textContent='Puxa para trás e larga para definir a tacada.';draw();}});
+canvas.addEventListener('pointerup',e=>{if(!dragShot||dragShot.pointerId!==e.pointerId)return;const d=dragShot;dragShot=null;const dx=d.start.x-d.current.x,dy=d.start.y-d.current.y,len=Math.hypot(dx,dy);if(d.moved&&len>8&&current==='player'&&!moving&&!gameOver){const c=cue();if(c){const power=Math.max(.2,Math.min(len/170,1));strike(c,dx/len,dy/len,3+power*9);}}else{aim=d.current;}draw();});
+canvas.addEventListener('pointercancel',e=>{if(dragShot&&dragShot.pointerId===e.pointerId){dragShot=null;status.textContent='Tacada cancelada. Arraste para trás e largue para tentar novamente.';draw();}});
 slider.addEventListener('input',()=>{powerOut.value=slider.value+'%';powerOut.textContent=slider.value+'%';});
 shootButton.addEventListener('click',()=>{if(gameOver)reset();else playerShot();});
 function playerShot(){if(moving||current!=='player'||gameOver)return;const c=cue();if(!c)return;let dx=aim.x-c.x,dy=aim.y-c.y,len=Math.hypot(dx,dy);if(len<4){dx=1;dy=0;len=1;}const power=Number(slider.value)/100;strike(c,dx/len,dy/len,3+power*9);}
