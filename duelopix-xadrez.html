@@ -65,16 +65,17 @@ function connectRoom(code,creating=false){
   if(m.type==='welcome'){
     localColor=m.role==='player'?'w':'b';
     if(m.players===1)setOnline('Sala criada','Envia o código '+code+' ao teu amigo.',true);
-    else{onlineReady=true;setOnline('Partida online pronta','Tu jogas com '+(localColor==='w'?'brancas':'pretas')+'.');$('asideText').textContent='Partida 1 vs 1. Só podes mover as tuas peças.';sendState()}
+    else{onlineReady=true;setOnline('Partida online pronta','Tu jogas com '+(localColor==='w'?'brancas':'pretas')+'.');$('asideText').textContent='Partida 1 vs 1. Só podes mover as tuas peças.';if(localColor==='w')sendState()}
   }
-  if(m.type==='ready'){onlineReady=true;setOnline('1 vs 1 online','Tu jogas com '+(localColor==='w'?'brancas':'pretas')+'.');$('asideText').textContent='Partida 1 vs 1. Só podes mover as tuas peças.';sendState()}
+  if(m.type==='ready'){onlineReady=true;setOnline('1 vs 1 online','Tu jogas com '+(localColor==='w'?'brancas':'pretas')+'.');$('asideText').textContent='Partida 1 vs 1. Só podes mover as tuas peças.';if(localColor==='w')sendState()}
   if(m.type==='state'&&m.state)applyNet(m.state);
   if(m.type==='opponent_left'){setOnline('Vitória por abandono','O outro jogador saiu da sala.');alert('O outro jogador abandonou. Vitória por abandono.');leaveRoom()}
  };
  ws.onclose=()=>{if(onlineMode){onlineReady=false;setOnline('Ligação terminada','A sala foi encerrada.');$('createRoom').disabled=false;$('joinRoom').disabled=false;$('roomCode').disabled=false}};
 }
-function sendState(){if(!ws||ws.readyState!==WebSocket.OPEN||!onlineReady)return;ws.send(JSON.stringify({type:'state',state:{fen:jogo.fen()}}))}
-function applyNet(st){if(!st?.fen)return;try{jogo=new Chess(st.fen());sel=null;tela()}catch{}}
+let lastSentFen='';
+function sendState(){if(!ws||ws.readyState!==WebSocket.OPEN||!onlineReady)return;const fen=jogo.fen();if(fen===lastSentFen)return;lastSentFen=fen;ws.send(JSON.stringify({type:'state',state:{fen}}))}
+function applyNet(st){if(!st?.fen)return;try{if(st.fen===jogo.fen())return;jogo=new Chess(st.fen);sel=null;tela()}catch{}}
 $('createRoom').onclick=async()=>{const code=makeRoom();try{const r=await fetch('https://duelopix-multiplayer.duelopix.workers.dev/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:code})});if(!r.ok)throw 0;connectRoom(code,false)}catch{setOnline('Não foi possível criar a sala','Tenta novamente.')}};
 $('joinRoom').onclick=()=>connectRoom($('roomCode').value,false);
 $('copyRoom').onclick=()=>{if(onlineRoom)navigator.clipboard?.writeText(roomUrl(onlineRoom))};
