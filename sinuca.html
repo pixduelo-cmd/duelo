@@ -198,9 +198,12 @@ function finishTurn(){if(eightDropped){gameOver=true;clearInterval(turnTimer);tu
     const first=pottedBalls.find(b=>b&&!b.eight&&!b.cue&&b.group)?.group;
     if(first){groups[shooter]=first;groups[otherPlayer(shooter)]=first==='solid'?'stripe':'solid';}
   }
-  // Cada tacada termina a vez imediatamente, sem esperar os 30s.
+  // A vez só passa quando a tacada não encaçapa uma bola do próprio grupo.
   // O cronómetro é apenas o limite máximo para iniciar uma tacada.
-  current=otherPlayer(shooter);
+  const shooterGroup=groups[shooter];
+  const ownPotted=!scratched&&pottedBalls.some(b=>b&&!b.eight&&!b.cue&&!b.fora&&b.group===shooterGroup);
+  const keepTurn=!scratched&&ownPotted;
+  current=keepTurn?shooter:otherPlayer(shooter);
   turnStartedAt=Date.now();
   ballInHand=scratched;
   placementMode=scratched&&current==='player';
@@ -208,7 +211,9 @@ function finishTurn(){if(eightDropped){gameOver=true;clearInterval(turnTimer);tu
   if(onlineMode){
     syncUI(scratched
       ? (current==='player'?'Falta: a branca caiu. Coloca-a num ponto livre.':'Falta do adversário. A vez passou para ti.')
-      : (current==='player'?'Tacada concluída. É a tua vez.':'Tacada concluída. A vez passou para o adversário.'));
+      : (keepTurn
+        ? (current==='player'?'Boa! Encaçapaste uma bola do teu grupo. Continuas a jogar.':'O adversário encaçapou uma bola do próprio grupo e continua.')
+        : (current==='player'?'Tacada concluída. É a tua vez.':'Tacada concluída. A vez passou para o adversário.')));
     sendState();
     return;
   }
