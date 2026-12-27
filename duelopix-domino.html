@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>DueloPix Dominó</title>
+<meta name="description" content="Jogo de dominó contra o computador, sem dinheiro, numa mesa azul.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--mesa:#14507a;--borda:#0d3550;--pedra:#fbf7ea;--ponto:#17202a;--luz:#ffcf3f;--texto:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--borda)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--mesa:#0f3b5a;--borda:#08202f;--pedra:#eee8d6}}
+body{margin:0;background:var(--borda);color:var(--texto);font:16px system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:14px}
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;padding:10px 12px;background:#0a2b40;border-radius:10px}
+.topnav a{color:#fff;text-decoration:none;font-weight:650}
+.topnav span{display:flex;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:1.6rem}
+p{margin:8px 0}
+.linha{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center}
+#mesa{background:var(--mesa);border-radius:18px;min-height:220px;padding:14px;align-content:center}
+.pedra{display:flex;background:var(--pedra);border:0;border-radius:7px;padding:3px}
+.meia{display:grid;grid-template:repeat(3,7px)/repeat(3,7px);padding:3px}
+.meia+.meia{border-left:2px solid var(--ponto)}
+.meia i{width:6px;height:6px;border-radius:50%}
+.meia i.on{background:var(--ponto)}
+.bucha{flex-direction:column}
+.bucha .meia+.meia{border-left:0;border-top:2px solid var(--ponto)}
+button{font:inherit;cursor:pointer}
+button.pedra:disabled{opacity:.45;cursor:default}
+button.pedra.pode{outline:3px solid var(--luz)}
+.acao{background:var(--luz);color:#17202a;border:0;border-radius:8px;padding:10px 16px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<nav class="topnav"><a href="index.html">DueloPix</a><span><a href="duelopix-domino.html">Dominó</a><a href="duelopix-xadrez.html">Xadrez</a><a href="sinuca.html">Sinuca</a></span></nav>
+<h1>DueloPix</h1>
+<p id="placar"></p>
+<p id="rival"></p>
+<div id="mesa" class="linha"></div>
+<p id="aviso" aria-live="polite"></p>
+<div id="mao" class="linha"></div>
+<p id="acoes" class="linha"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const P=[[],[4],[2,6],[2,4,6],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+let eu,bot,monte,mesa,vez,passes,fim,escolha,pontos=[0,0];
+const meia=n=>'<span class="meia">'+[...Array(9)].map((_,i)=>`<i class="${P[n].includes(i)?'on':''}"></i>`).join('')+'</span>';
+const face=([a,b])=>meia(a)+meia(b);
+const pontas=()=>mesa.length?[mesa[0][0],mesa[mesa.length-1][1]]:null;
+const lados=t=>{const p=pontas();if(!p)return[1];return[0,1].filter(l=>t.includes(p[l]))};
+const soma=m=>m.reduce((s,t)=>s+t[0]+t[1],0);
+
+function nova(){
+  if(Math.max(...pontos)>=50)pontos=[0,0];
+  const d=[];for(let a=0;a<7;a++)for(let b=a;b<7;b++)d.push([a,b]);
+  for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+  eu=d.splice(0,7);bot=d.splice(0,7);monte=d;mesa=[];passes=0;fim=false;escolha=null;
+  const forte=m=>Math.max(...m.map(t=>t[0]===t[1]?20+t[0]:t[0]+t[1]));
+  vez=forte(eu)>=forte(bot)?0:1;
+  tela(vez?'O computador começa.':'Começas tu.');
+  if(vez)setTimeout(jogaBot,900);
+}
+function joga(mao,i,lado){
+  let [a,b]=mao.splice(i,1)[0];const p=pontas();
+  if(p&&lado===0){if(b!==p[0])[a,b]=[b,a];mesa.unshift([a,b])}
+  else{if(p&&a!==p[1])[a,b]=[b,a];mesa.push([a,b])}
+  passes=0;escolha=null;
+  if(!mao.length)return encerra(vez,soma(vez?eu:bot));
+  passa();
+}
+function passa(msg){
+  vez=1-vez;
+  tela(msg||(vez?'Vez do computador.':'É a tua vez.'));
+  if(vez)setTimeout(jogaBot,900);
+}
+function semJogada(){
+  const mao=vez?bot:eu;
+  if(monte.length){mao.push(monte.pop());tela((vez?'O computador':'Tu')+(vez?' comprou uma pedra.':' compraste uma pedra.'));if(vez)setTimeout(jogaBot,700);return}
+  if(++passes>1){
+    const a=soma(eu),b=soma(bot);
+    return encerra(a===b?null:a<b?0:1,Math.max(a,b),'Jogo trancado. ');
+  }
+  passa((vez?'O computador':'Tu')+(vez?' passou.':' passaste.'));
+}
+function encerra(quem,pts,antes=''){
+  fim=true;
+  if(quem!==null)pontos[quem]+=pts;
+  let m=antes+(quem===null?'Empate na ronda.':(quem?'O computador marcou ':'Marcaste ')+`${pts} pontos.`);
+  if(Math.max(...pontos)>=50)m+=pontos[0]>pontos[1]?' Ganhaste a partida!':' O computador venceu a partida.';
+  tela(m);
+}
+function jogaBot(){
+  if(fim||vez!==1)return;
+  let melhor=null;
+  bot.forEach((t,i)=>lados(t).forEach(l=>{
+    const v=t[0]+t[1]+(t[0]===t[1]?6:0);
+    if(!melhor||v>melhor.v)melhor={i,l,v};
+  }));
+  melhor?joga(bot,melhor.i,melhor.l):semJogada();
+}
+function botao(pai,texto,fn){
+  const b=document.createElement('button');b.className='acao';b.textContent=texto;b.onclick=fn;$(pai).append(b);
+}
+function tela(msg){
+  $('placar').textContent=`Tu: ${pontos[0]} — computador: ${pontos[1]} (até aos 50)`;
+  $('rival').textContent=`Computador: ${bot.length} pedras. Monte: ${monte.length}.`;
+  $('mesa').innerHTML=mesa.map(t=>`<span class="pedra${t[0]===t[1]?' bucha':''}">${face(t)}</span>`).join('')||'Mesa vazia';
+  $('aviso').textContent=msg;$('mao').innerHTML='';$('acoes').innerHTML='';
+  eu.forEach((t,i)=>{
+    const l=lados(t),ok=!fim&&vez===0&&l.length>0,b=document.createElement('button');
+    b.className='pedra'+(ok?' pode':'');b.disabled=!ok;b.innerHTML=face(t);
+    b.setAttribute('aria-label',`Pedra ${t[0]} e ${t[1]}`);
+    b.onclick=()=>{
+      if(l.length===1||pontas()[0]===pontas()[1])return joga(eu,i,l[l.length-1]);
+      tela('Em que ponta?');escolha=i;
+      botao('acoes','À esquerda',()=>joga(eu,escolha,0));
+      botao('acoes','À direita',()=>joga(eu,escolha,1));
+    };
+    $('mao').append(b);
+  });
+  if(fim)botao('acoes',Math.max(...pontos)>=50?'Nova partida':'Jogar próxima ronda',nova);
+  else if(vez===0&&!eu.some(t=>lados(t).length))botao('acoes',monte.length?'Comprar pedra':'Passar a vez',semJogada);
+}
+nova();
+</script>
+</body>
+</html>

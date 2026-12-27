@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="DueloPix: jogos de dominó, xadrez e sinuca contra o computador.">
+<title>DueloPix — Jogos</title>
+<style>
+:root{--fundo:#0d3550;--fundo2:#08202f;--mesa:#14507a;--ouro:#ffcf3f;--texto:#fff;--muted:#c7d6df;--card:#103b56;box-sizing:border-box;background:var(--fundo);color:var(--texto);font:16px system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--fundo:#08202f;--fundo2:#061a27;--mesa:#0f3b5a;--card:#0e3047}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#14507a 0,#0d3550 44%,#08202f 100%);min-height:100vh;color:var(--texto);font:inherit}main{max-width:1020px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 18px;background:#08283c;border:1px solid #28516a;border-radius:14px}.brand{font-weight:850;font-size:1.15rem;letter-spacing:.04em}.status{color:#d7e6ee;font-size:.9rem}.hero{padding:54px 4px 34px;max-width:760px}.eyebrow{color:var(--ouro);font-weight:750;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}.hero h1{font-size:clamp(2.2rem,6vw,4.3rem);line-height:1.02;margin:10px 0 14px}.hero p{font-size:1.1rem;color:var(--muted);line-height:1.6;margin:0;max-width:690px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{display:flex;flex-direction:column;min-height:245px;padding:20px;background:linear-gradient(145deg,#14507a,#10344d);border:1px solid #397293;border-radius:16px;box-shadow:0 12px 32px #03121b55}.icon{display:grid;place-items:center;width:56px;height:56px;background:#08283c;border:1px solid #3c6880;border-radius:14px;font-size:1.65rem}.card h2{margin:16px 0 6px;font-size:1.35rem}.card p{margin:0 0 20px;color:var(--muted);line-height:1.5}.card a{margin-top:auto;display:inline-flex;justify-content:center;align-items:center;background:var(--ouro);color:#17202a;text-decoration:none;font-weight:800;padding:11px 14px;border-radius:9px}.notice{margin-top:20px;padding:15px 17px;border:1px solid #31566b;border-radius:12px;background:#092a3e;color:#d2e1e9;line-height:1.55}.notice strong{color:#fff}.footer{margin-top:24px;color:#aebfc9;font-size:.88rem}@media(max-width:750px){.grid{grid-template-columns:1fr}.card{min-height:0}.hero{padding-top:38px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand">DUELOPIX</div><div class="status">Protótipo — jogos sem dinheiro</div></header>
+<section class="hero"><div class="eyebrow">Escolhe o teu jogo</div><h1>Desafia o computador.</h1><p>Três jogos de mesa, um visual comum e partidas locais contra a inteligência do jogo. Esta versão ainda não tem contas, partidas online, ranking ou apostas.</p></section>
+<section class="grid" aria-label="Jogos disponíveis">
+<article class="card"><div class="icon" aria-hidden="true">▰</div><h2>Dominó</h2><p>Joga por turnos, compra do monte quando necessário e tenta chegar primeiro aos 50 pontos.</p><a href="duelopix-domino.html">Jogar dominó</a></article>
+<article class="card"><div class="icon" aria-hidden="true">♞</div><h2>Xadrez</h2><p>Joga com as brancas contra o computador. Os movimentos legais são destacados no tabuleiro.</p><a href="duelopix-xadrez.html">Jogar xadrez</a></article>
+<article class="card"><div class="icon" aria-hidden="true">◉</div><h2>Sinuca</h2><p>Aponta a tacada, controla a força e tenta encaçapar as bolas antes do computador.</p><a href="sinuca.html">Jogar sinuca</a></article>
+</section>
+<div class="notice"><strong>Sobre esta versão:</strong> os jogos correm no navegador e não guardam dados pessoais. Supabase não é necessário para esta fase; poderá ser acrescentado mais tarde para autenticação, ranking e partidas online, com validação das jogadas no servidor.</div>
+<p class="footer">DueloPix — nome, código e identidade próprios. Sem pagamentos ou prémios em dinheiro.</p>
+</main>
+</body>
+</html>

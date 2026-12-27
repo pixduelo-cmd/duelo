@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Jogo de bilhar contra o computador, sem dinheiro, com tacadas e pontuação.">
+<title>DueloPix — Sinuca</title>
+<style>
+:root{--mesa:#14507a;--borda:#0d3550;--felt:#167448;--luz:#ffcf3f;--texto:#fff;--pedra:#fbf7ea;box-sizing:border-box;background:var(--borda);color:var(--texto);font:16px system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--mesa:#0f3b5a;--borda:#08202f;--pedra:#eee8d6}}
+*{box-sizing:border-box}body{margin:0;background:var(--borda);color:var(--texto);font:inherit}main{max-width:1060px;margin:auto;padding:14px}.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;padding:10px 12px;background:#0a2b40;border-radius:10px}.topnav a{color:#fff;text-decoration:none;font-weight:650}.topnav span{display:flex;gap:12px;flex-wrap:wrap}h1{margin:0;font-size:1.65rem}p{margin:8px 0}.wrap{background:#102f43;border:1px solid #28526b;border-radius:16px;padding:14px;box-shadow:0 12px 32px #04131f66}.placar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.scores{display:flex;gap:10px}.score{background:#0a2536;border:1px solid #31536a;border-radius:9px;padding:8px 12px}.score strong{color:var(--luz)}#aviso{min-height:1.5em;color:#f4e8c1;font-weight:600}.mesa{background:#55391e;border-radius:20px;padding:clamp(8px,2vw,18px);box-shadow:inset 0 0 0 3px #8a6638,0 8px 18px #0005}canvas{display:block;width:100%;height:auto;aspect-ratio:25/14;border-radius:12px;touch-action:none}.controls{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:13px}.power{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}.power label{font-weight:650}.power output{min-width:3.4em;text-align:right;color:var(--luz);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--luz)}button{font:inherit;cursor:pointer}.acao{background:var(--luz);color:#17202a;border:0;border-radius:8px;padding:10px 16px;font-weight:750}.acao:disabled{opacity:.48;cursor:not-allowed}.dica{color:#d2dfE8;font-size:.93rem}.pill{display:inline-block;border-radius:999px;padding:3px 9px;background:#224b63;color:#fff;font-size:.8rem}@media(max-width:620px){main{padding:9px}.wrap{padding:10px}.controls{grid-template-columns:1fr}.acao{width:100%}.topnav{align-items:flex-start;flex-direction:column}.topnav span{gap:10px}}
+</style>
+</head>
+<body>
+<main>
+<nav class="topnav" aria-label="Navegação principal"><a href="index.html">DueloPix</a><span><a href="duelopix-domino.html">Dominó</a><a href="duelopix-xadrez.html">Xadrez</a><a href="sinuca.html" aria-current="page">Sinuca</a></span></nav>
+<div class="wrap">
+  <div class="placar"><div><h1>Sinuca contra o computador</h1><p class="dica">Uma versão simplificada de bilhar, sem dinheiro. Aponte na mesa e escolha a força da tacada.</p></div><div class="scores" aria-label="Pontuação"><div class="score">Você: <strong id="pJogador">0</strong></div><div class="score">Computador: <strong id="pCpu">0</strong></div></div></div>
+  <p id="aviso" aria-live="polite">Aponte a tacada e carregue em “Jogar tacada”.</p>
+  <div class="mesa"><canvas id="mesa" width="1000" height="560" aria-label="Mesa de bilhar. Mova o cursor para apontar a tacada."></canvas></div>
+  <div class="controls"><div class="power"><label for="forca">Força</label><input id="forca" type="range" min="20" max="100" value="65"><output id="valorForca" for="forca">65%</output></div><button id="tacada" class="acao">Jogar tacada</button></div>
+  <p class="dica"><span class="pill">Como jogar</span> Aponte com o rato ou toque na mesa. Cada bola normal encaçapada vale um ponto e mantém a vez. Encaçapar a bola 8 antes das restantes faz perder; depois das restantes, ganha.</p>
+</div>
+</main>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('mesa'),ctx=canvas.getContext('2d');
+const status=document.getElementById('aviso'),shootButton=document.getElementById('tacada'),slider=document.getElementById('forca'),powerOut=document.getElementById('valorForca');
+const W=canvas.width,H=canvas.height,R=11,POCKET_R=30;
+const pockets=[{x:68,y:68},{x:500,y:68},{x:932,y:68},{x:68,y:492},{x:500,y:492},{x:932,y:492}];
+const bounds={left:82,right:918,top:82,bottom:478};
+let balls=[],aim={x:700,y:280},moving=false,current='player',score={player:0,cpu:0},potted=0,eightDropped=false,settleFrames=0,gameOver=false,cpuTimer=null,lastTime=0;
+const cue=()=>balls.find(b=>b.cue);
+function reset(){shootButton.textContent='Jogar tacada';shootButton.onclick=null;clearTimeout(cpuTimer);balls=[];score={player:0,cpu:0};potted=0;eightDropped=false;settleFrames=0;gameOver=false;moving=false;current='player';balls.push({x:270,y:280,vx:0,vy:0,cue:true});let id=1;for(let col=0;col<4;col++)for(let row=0;row<=col;row++){const isEight=id===5;balls.push({x:690+col*23,y:280+(row-col/2)*24,vx:0,vy:0,id:id++,eight:isEight});}aim={x:735,y:280};syncUI('Aponte a tacada e carregue em “Jogar tacada”.');draw();}
+function syncUI(message){document.getElementById('pJogador').textContent=score.player;document.getElementById('pCpu').textContent=score.cpu;if(message)status.textContent=message;shootButton.disabled=moving||current!=='player'||gameOver;}
+function posFromEvent(e){const rect=canvas.getBoundingClientRect();return{x:(e.clientX-rect.left)*W/rect.width,y:(e.clientY-rect.top)*H/rect.height};}
+canvas.addEventListener('pointermove',e=>{if(current==='player'&&!moving&&!gameOver)aim=posFromEvent(e);});
+canvas.addEventListener('pointerdown',e=>{if(current==='player'&&!moving&&!gameOver){aim=posFromEvent(e);draw();}});
+slider.addEventListener('input',()=>{powerOut.value=slider.value+'%';powerOut.textContent=slider.value+'%';});
+shootButton.addEventListener('click',()=>{if(gameOver)reset();else playerShot();});
+function playerShot(){if(moving||current!=='player'||gameOver)return;const c=cue();if(!c)return;let dx=aim.x-c.x,dy=aim.y-c.y,len=Math.hypot(dx,dy);if(len<4){dx=1;dy=0;len=1;}const power=Number(slider.value)/100;strike(c,dx/len,dy/len,3+power*9);}
+function strike(c,dx,dy,speed){c.vx=dx*speed;c.vy=dy*speed;moving=true;potted=0;eightDropped=false;settleFrames=0;syncUI(current==='player'?'A tacada está em movimento…':'O computador está a jogar…');}
+function pocketBall(ball){if(ball.cue){balls=balls.filter(b=>b!==ball);return;}if(ball.eight){eightDropped=true;}else{potted++;}balls=balls.filter(b=>b!==ball);}
+function step(){if(!moving)return;for(const b of balls){b.x+=b.vx;b.y+=b.vy;b.vx*=.986;b.vy*=.986;if(Math.hypot(b.vx,b.vy)<.045){b.vx=0;b.vy=0;}}
+  for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){const a=balls[i],b=balls[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=R*2||d===0)continue;const nx=dx/d,ny=dy/d,overlap=R*2-d;a.x-=nx*overlap/2;a.y-=ny*overlap/2;b.x+=nx*overlap/2;b.y+=ny*overlap/2;const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){const impulse=-(1+.96)*rel/2;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;}}
+  for(const b of [...balls]){const pocket=pockets.find(p=>Math.hypot(p.x-b.x,p.y-b.y)<POCKET_R);if(pocket){pocketBall(b);continue;}if(b.x<bounds.left+R){b.x=bounds.left+R;b.vx=Math.abs(b.vx)*.82;}if(b.x>bounds.right-R){b.x=bounds.right-R;b.vx=-Math.abs(b.vx)*.82;}if(b.y<bounds.top+R){b.y=bounds.top+R;b.vy=Math.abs(b.vy)*.82;}if(b.y>bounds.bottom-R){b.y=bounds.bottom-R;b.vy=-Math.abs(b.vy)*.82;}}
+  if(balls.every(b=>Math.hypot(b.vx,b.vy)<.05)){settleFrames++;if(settleFrames>12){moving=false;finishTurn();}}else settleFrames=0;
+}
+function finishTurn(){if(eightDropped){gameOver=true;const other=balls.some(b=>!b.cue&&!b.eight);if(!other){score[current]++;syncUI(current==='player'?'Ganhou! Encaçapou a bola 8 no fim.':'O computador ganhou ao encaçapar a bola 8.');}else{score[current==='player'?'cpu':'player']++;syncUI(current==='player'?'Encaçapou a bola 8 demasiado cedo. O computador ganhou.':'O computador encaçapou a bola 8 demasiado cedo. Você ganhou!');}shootButton.textContent='Nova partida';shootButton.disabled=false;return;}
+  const scratch=!cue();if(scratch){balls.push({x:270,y:280,vx:0,vy:0,cue:true});}
+  if(potted>0&&!scratch){score[current]+=potted;syncUI(`${current==='player'?'Você':'O computador'} encaçapou ${potted} ${potted===1?'bola':'bolas'} e continua.`);}else{current=current==='player'?'cpu':'player';syncUI(scratch?'Falta: a bola branca foi encaçapada. A vez passa.':current==='player'?'Nenhuma bola encaçapada. É a sua vez.':'Nenhuma bola encaçapada. Vez do computador.');}
+  if(!balls.some(b=>!b.cue&&!b.eight)){syncUI(current==='player'?'Só falta a bola 8. Continue a sua vez.':'Só falta a bola 8. Continue a vez do computador.');}
+  if(current==='cpu'&&!gameOver)cpuTimer=setTimeout(computerShot,850);
+}
+function computerShot(){if(current!=='cpu'||gameOver||moving)return;const c=cue();if(!c)return;const targets=balls.filter(b=>!b.cue&&(!b.eight||!balls.some(t=>!t.cue&&!t.eight)));if(!targets.length){current='player';syncUI('É a sua vez.');return;}
+  let best=null;for(const target of targets)for(const p of pockets){let vx=p.x-target.x,vy=p.y-target.y,d=Math.hypot(vx,vy)||1;const tx=target.x-vx/d*(R*1.9),ty=target.y-vy/d*(R*1.9),a=Math.atan2(ty-c.y,tx-c.x),dist=Math.hypot(tx-c.x,ty-c.y);if(!best||dist<best.dist)best={a,dist};}
+  const angle=best?best.a+(Math.random()-.5)*.12:0;strike(c,Math.cos(angle),Math.sin(angle),8.0);
+}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#4b321d';roundRect(ctx,20,20,960,520,24);ctx.fill();ctx.strokeStyle='#967142';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#167448';roundRect(ctx,55,55,890,450,16);ctx.fill();ctx.strokeStyle='#d4ae6a';ctx.lineWidth=7;ctx.stroke();for(const p of pockets){ctx.beginPath();ctx.fillStyle='#07131b';ctx.arc(p.x,p.y,POCKET_R,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#281a11';ctx.lineWidth=3;ctx.stroke();}
+  ctx.globalAlpha=.3;ctx.strokeStyle='#f3d38a';ctx.setLineDash([5,8]);ctx.beginPath();ctx.moveTo(270,82);ctx.lineTo(270,478);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  for(const b of balls){ctx.beginPath();ctx.fillStyle=b.cue?'#fffdf4':b.eight?'#151a20':b.id%2?'#f1c23e':'#d95a4c';ctx.arc(b.x,b.y,R,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#1d2930';ctx.lineWidth=1.5;ctx.stroke();if(b.eight){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x,b.y,4.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#111';ctx.font='bold 6px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('8',b.x,b.y+.3);}}
+  const c=cue();if(c&&current==='player'&&!moving&&!gameOver){const dx=aim.x-c.x,dy=aim.y-c.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;ctx.save();ctx.strokeStyle='#fff3c4';ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(c.x-ux*8,c.y-uy*8);ctx.lineTo(c.x+ux*115,c.y+uy*115);ctx.stroke();ctx.restore();ctx.strokeStyle='#d9bf86';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(c.x-ux*30,c.y-uy*30);ctx.lineTo(c.x-ux*80,c.y-uy*80);ctx.stroke();}
+}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function frame(t){if(t-lastTime>16){step();draw();lastTime=t;}requestAnimationFrame(frame);}
+reset();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
