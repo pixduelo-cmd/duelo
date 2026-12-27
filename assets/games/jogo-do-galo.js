@@ -73,6 +73,7 @@
     cells[i] = human;
     render();
     if (finish()) return;
+    if (window.DP_ONLINE) { busy = false; aviso.textContent = 'Jogada enviada. Aguarda o adversário.'; render(); return; }
     busy = true;
     render();
     aviso.textContent = 'O computador está a pensar…';
@@ -87,11 +88,11 @@
     cells = Array(9).fill('');
     over = false;
     busy = false;
-    human = startAs;
+    human = window.DP_SIDE || startAs;
     render();
     label();
     aviso.textContent = human === 'X' ? 'A tua vez. Toca numa casa vazia.' : 'O computador começa…';
-    if (human === 'O') { busy = true; render(); setTimeout(() => { cells[cpuMove()] = 'O'; busy = false; render(); aviso.textContent = 'A tua vez.'; }, 420); }
+    if (!window.DP_ONLINE && human === 'O') { busy = true; render(); setTimeout(() => { cells[cpuMove()] = 'O'; busy = false; render(); aviso.textContent = 'A tua vez.'; }, 420); }
     acoes.querySelector('#troca').textContent = human === 'X' ? 'Começar como O' : 'Começar como X';
   }
 
@@ -109,5 +110,6 @@
   troca.type = 'button'; troca.id = 'troca'; troca.className = 'secondary'; troca.textContent = 'Começar como O';
   troca.addEventListener('click', () => reset(human === 'X' ? 'O' : 'X'));
   acoes.append(nova, troca);
+  window.DP_RESET = () => reset(window.DP_SIDE || human);
   reset();
 })();
