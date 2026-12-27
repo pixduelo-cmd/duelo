@@ -45,38 +45,27 @@
   </div>
 </main>
 <footer class="site-footer">DueloPix · Mau-Mau contra o computador. Sem dinheiro nem apostas.</footer>
+<script src="assets/games/mau-mau.js"></script>
 <script>(()=>{'use strict';
-const GAME=(document.body.dataset.game||location.pathname.split('/').pop().replace('.html',''))||'game';
-const WORKER='https://duelopix-multiplayer.duelopix.workers.dev';
-let ws=null,room='',ready=false,ended=false;
-const main=document.querySelector('.play-panel');
-if(!main)return;
-const box=document.createElement('div');box.className='online-room';box.innerHTML='<div class="online-room-title">Jogar com amigo</div><div class="online-room-row"><button type="button" id="onlineCriar">Criar sala</button><input id="onlineCodigo" maxlength="6" placeholder="Código"><button type="button" id="onlineEntrar">Entrar</button></div><p id="onlineEstado" class="action-status">Cria uma sala ou entra com um código.</p>';
-main.insertBefore(box,main.firstChild);
-const state=box.querySelector('#onlineEstado'),code=box.querySelector('#onlineCodigo');
-function msg(t){state.textContent=t}
-function modal(text){
- let m=document.getElementById('onlineResult');
- if(!m){m=document.createElement('div');m.id='onlineResult';m.innerHTML='<div class="online-result-card"><strong id="onlineResultTitle">Vitória!</strong><p id="onlineResultText"></p><button type="button" id="onlineResultClose">Fechar</button></div>';document.body.appendChild(m);m.querySelector('#onlineResultClose').onclick=()=>m.remove()}
- m.querySelector('#onlineResultText').textContent=text;m.style.display='grid';
+const WORKER='https://duelopix-multiplayer.duelopix.workers.dev',main=document.querySelector('.play-panel');if(!main||!window.DP_GAME)return;
+window.DP_ONLINE=false;window.DP_READY=false;window.DP_SIDE='p1';let ws=null,room='',ended=false,lastHash='',applying=false;
+const box=document.createElement('div');box.className='online-room';box.innerHTML='<div><strong>Jogar com amigo · 1 vs 1</strong><p id="dpOnlineStatus">Cria uma sala ou entra com um código.</p></div><div class="online-actions"><button id="dpCreate" type="button">Criar sala</button><input id="dpCode" maxlength="6" placeholder="CÓDIGO"><button id="dpJoin" type="button">Entrar</button></div>';main.insertBefore(box,main.firstChild);
+const status=box.querySelector('#dpOnlineStatus'),code=box.querySelector('#dpCode');const say=t=>status.textContent=t;
+function hash(v){try{return JSON.stringify(v)}catch{return ''}}
+function send(){if(!ws||ws.readyState!==1||!window.DP_READY||!window.DP_GAME.getState)return;const state=window.DP_GAME.getState();lastHash=hash(state);ws.send(JSON.stringify({type:'state',from:window.DP_SIDE,state}))}
+function setup(id,create){
+ if(ws)return;room=id;code.value=id;say(create?'Sala criada. Aguardando o adversário…':'A entrar na sala…');
+ ws=new WebSocket(WORKER.replace('https:','wss:')+'/room/'+encodeURIComponent(id)+'?mode='+(create?'create':'join'));
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+  if(m.type==='welcome'||m.type==='ready'){window.DP_SIDE=m.role==='player'?'p1':'p2';window.DP_ONLINE=true;window.DP_READY=(m.players||2)>=2;window.DP_GAME.setSide?.(window.DP_SIDE);say(window.DP_READY?'1 vs 1 online · ligação ativa.':'Sala criada · aguardando o adversário…');lastHash=hash(window.DP_GAME.getState?.());if(window.DP_READY&&window.DP_SIDE==='p1')setTimeout(send,180);return}
+  if(m.type==='state'&&m.state){applying=true;try{window.DP_GAME.setState(m.state,m.from)}finally{lastHash=hash(window.DP_GAME.getState?.());applying=false}return}
+  if(m.type==='opponent_left'&&!ended){ended=true;say('Vitória por abandono. O adversário saiu da sala.');}
+ };
+ ws.onerror=()=>say('Erro na ligação. Tenta novamente.');ws.onclose=()=>{if(!ended)say('Ligação terminada.');};
 }
-function randomCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
-async function connect(id,create){
- try{
-  if(create){const r=await fetch(WORKER+'/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});if(!r.ok)throw Error('HTTP '+r.status)}
-  room=id;code.value=id;msg('A ligar à sala '+id+'…');
-  ws=new WebSocket(WORKER.replace('https:','wss:')+'/room/'+encodeURIComponent(id)+'?mode='+(create?'create':'join'));
-  ws.onopen=()=>{ready=true;msg(create?'Sala criada. Envia este código ao adversário.':'Entraste na sala. A partida está online.');};
-  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
-   if(m.type==='opponent_left'&&!ended){ended=true;modal('O outro jogador abandonou a partida. A vitória é tua.');msg('Vitória por abandono.');}
-  };
-  ws.onerror=()=>msg('Não foi possível ligar à sala.');
-  ws.onclose=()=>{if(ready&&!ended){ended=true;modal('O outro jogador saiu da partida. A vitória é tua.');msg('Vitória por abandono.')}ready=false};
- }catch(e){msg('Não foi possível criar/entrar na sala. Tenta novamente.')}
-}
-document.getElementById('onlineCriar').onclick=()=>{const id=randomCode();connect(id,true)};
-document.getElementById('onlineEntrar').onclick=()=>{const id=code.value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(id)){msg('Código inválido. Usa 6 caracteres.');return}connect(id,false)};
-window.addEventListener('pagehide',()=>{if(ws&&ws.readyState===1){try{ws.send(JSON.stringify({type:'leave'}))}catch{};ws.close()}});
-})();</script><script src="assets/games/mau-mau.js"></script>
-</body>
+box.querySelector('#dpCreate').onclick=async()=>{const id=Math.random().toString(36).slice(2,8).toUpperCase();try{const r=await fetch(WORKER+'/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});if(!r.ok)throw 0;setup(id,true)}catch{say('Não foi possível criar a sala.')}};
+box.querySelector('#dpJoin').onclick=()=>{const id=code.value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(id))return say('Código inválido.');setup(id,false)};
+setInterval(()=>{if(!window.DP_ONLINE||!window.DP_READY||applying||!window.DP_GAME.getState)return;const h=hash(window.DP_GAME.getState());if(h!==lastHash)send()},80);
+window.addEventListener('pagehide',()=>{if(ws?.readyState===1){try{ws.send(JSON.stringify({type:'leave'}))}catch{}ws.close()}});
+})();</script></body>
 </html>
