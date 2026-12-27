@@ -75,7 +75,7 @@ function connectRoom(code,creating=false){
 }
 function sendState(){if(!ws||ws.readyState!==WebSocket.OPEN||!onlineReady)return;ws.send(JSON.stringify({type:'state',state:{fen:jogo.fen()}}))}
 function applyNet(st){if(!st?.fen)return;try{jogo=new Chess(st.fen());sel=null;tela()}catch{}}
-$('createRoom').onclick=async()=>{const code=makeRoom();try{const r=await fetch('https://duelopix-multiplayer.duelopix.workers.dev/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:code})});if(!r.ok)throw 0;connectRoom(code,true)}catch{setOnline('Não foi possível criar a sala','Tenta novamente.')}};
+$('createRoom').onclick=async()=>{const code=makeRoom();try{const r=await fetch('https://duelopix-multiplayer.duelopix.workers.dev/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:code})});if(!r.ok)throw 0;connectRoom(code,false)}catch{setOnline('Não foi possível criar a sala','Tenta novamente.')}};
 $('joinRoom').onclick=()=>connectRoom($('roomCode').value,false);
 $('copyRoom').onclick=()=>{if(onlineRoom)navigator.clipboard?.writeText(roomUrl(onlineRoom))};
 $('roomCode').onkeydown=e=>{if(e.key==='Enter')connectRoom($('roomCode').value,false)};
