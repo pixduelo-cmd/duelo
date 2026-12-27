@@ -26,7 +26,7 @@
       <p id="grupos" aria-live="polite"></p>
       <p id="aviso" aria-live="polite">Toca na mesa para apontar e arrasta para trás para carregar a tacada.</p>
       <div class="mesa"><canvas id="mesa" width="1000" height="560" aria-label="Mesa de sinuca. Toca para apontar, arrasta para trás e larga para jogar a tacada; toca para colocar a bola branca após uma falta."></canvas></div>
-      <div class="controls"><div class="power"><label for="forca">Força do botão</label><input id="forca" type="range" min="20" max="100" value="65"><output id="valorForca" for="forca">65%</output></div><button id="tacada" class="acao">Jogar tacada</button></div>
+      <div class="controls"><div class="power"><label for="forca">Força da tacada</label><input id="forca" type="range" min="20" max="100" value="65" disabled><output id="valorForca" for="forca">65%</output></div><button id="tacada" class="acao">Jogar tacada</button></div>
     </section>
     <aside class="game-aside">
       <span class="pill">Regras da partida</span>
@@ -119,9 +119,10 @@ function pointerMove(e){if(current!==localPlayer||moving||gameOver)return;const 
     draw();return;}
   aim=p;draw();}
 function pointerDown(e){if(current!==localPlayer||moving||gameOver)return;const p=posFromEvent(e);if(placementMode){placeCueAt(p.x,p.y);draw();return;}
-  const c=cue();let dir=null;if(c){const dx=aim.x-c.x,dy=aim.y-c.y,len=Math.hypot(dx,dy);if(len>6)dir={x:dx/len,y:dy/len};}
-  dragShot={start:p,current:p,pointerId:e.pointerId,moved:false,dir,power:0};canvas.setPointerCapture(e.pointerId);
-  status.textContent='Puxa para trás. A direcção fica fixa: só a força muda.';draw();}
+  const c=cue();if(!c)return;
+  const clickDist=Math.hypot(p.x-c.x,p.y-c.y);if(clickDist>R*3){aim=p;draw();return;}
+  dragShot={start:{x:c.x,y:c.y},current:p,pointerId:e.pointerId,moved:false,dir:null,power:0};canvas.setPointerCapture(e.pointerId);
+  status.textContent='Segura e puxa a partir da bola branca. Puxa no sentido contrário ao da tacada para aumentar a força.';draw();}
 function pointerUp(e){if(!dragShot||dragShot.pointerId!==e.pointerId)return;const d=dragShot;dragShot=null;
   const pull=pullVector(d),len=Math.hypot(pull.x,pull.y);
   if(d.dir&&d.moved&&len>8&&current==='player'&&!moving&&!gameOver){const c=cue();if(c){const power=Math.max(.2,Math.min(d.power||len/MAX_PULL,1));strike(c,d.dir.x,d.dir.y,3+power*9);}}
