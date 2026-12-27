@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Jogo de sinuca contra o computador: bolas a rolar, direcção fixa na tacada, grupos lisas e listradas e bola na mão.">
+<meta name="description" content="Jogo de sinuca jogador contra jogador online.">
 <title>DueloPix — Sinuca</title>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/games.css">
@@ -18,11 +18,11 @@
   </div>
 </header>
 <main class="game-page">
-  <header class="game-header"><div><span class="game-kicker">Partida local</span><h1>Sinuca</h1><p>Versão simplificada de 8-ball. Puxa para trás para medir a força: a direcção fica fixa no momento em que começas o arrasto. Larga para jogar.</p></div><span class="game-badge">Contra o computador</span></header>
-  <div class="online-room" id="onlineRoom"><div><span class="pill">Jogar com amigo</span><strong id="onlineStatus">Partida local</strong><small id="onlineHelp">Cria uma sala e envia o link para o teu amigo.</small><div class="online-wait" id="onlineWait"><span class="online-spinner"></span><span id="onlineWaitText">Aguardando o outro jogador entrar…</span></div><div id="roomList" class="room-list" aria-live="polite"></div><button id="leaveRoomBtn" class="acao secondary" type="button" style="display:none">Abandonar sala</button></div><div class="online-actions"><input id="roomCode" maxlength="6" placeholder="CÓDIGO" aria-label="Código da sala"><button id="createRoom" class="acao">Criar nova sala</button><button id="joinRoom" class="acao secondary">Entrar por código</button><button id="copyRoom" class="acao secondary">Copiar link</button></div></div>
+  <header class="game-header"><div><span class="game-kicker">Jogador contra jogador</span><h1>Sinuca</h1><p>Versão simplificada de 8-ball para dois jogadores online. Cria uma sala ou entra com o código de um amigo.</p></div><span class="game-badge">2 jogadores online</span></header>
+  <div class="online-room" id="onlineRoom"><div><span class="pill">Jogar com amigo</span><strong id="onlineStatus">Aguardando jogadores</strong><small id="onlineHelp">Cria uma sala e envia o código para o teu adversário.</small><div class="online-wait" id="onlineWait"><span class="online-spinner"></span><span id="onlineWaitText">Aguardando o outro jogador entrar…</span></div><div id="roomList" class="room-list" aria-live="polite"></div><button id="leaveRoomBtn" class="acao secondary" type="button" style="display:none">Abandonar sala</button></div><div class="online-actions"><input id="roomCode" maxlength="6" placeholder="CÓDIGO" aria-label="Código da sala"><button id="createRoom" class="acao">Criar nova sala</button><button id="joinRoom" class="acao secondary">Entrar por código</button><button id="copyRoom" class="acao secondary">Copiar link</button></div></div>
   <div class="pool-layout">
     <section class="play-panel pool-panel" aria-label="Mesa de sinuca">
-      <div class="placar"><div class="game-headline"><h2>Partida de 8-ball</h2><p>Toca na mesa para apontar. Arrasta para trás para carregar a força.</p></div><div class="turn-timer" id="turnTimer" aria-live="polite">30s</div><div class="scores" aria-label="Partidas ganhas"><div class="score"><span id="nomeJogador">Tu</span><strong id="pJogador">0</strong><div class="ball-tray" id="visorJogador" aria-label="Bolas do jogador"></div></div><div class="score"><span id="nomeCpu">Computador</span><strong id="pCpu">0</strong><div class="ball-tray" id="visorCpu" aria-label="Bolas do adversário"></div></div></div></div>
+      <div class="placar"><div class="game-headline"><h2>Partida de 8-ball</h2><p>Toca na mesa para apontar. Arrasta para trás para carregar a força.</p></div><div class="turn-timer" id="turnTimer" aria-live="polite">30s</div><div class="scores" aria-label="Partidas ganhas"><div class="score"><span id="nomeJogador">Tu</span><strong id="pJogador">0</strong><div class="ball-tray" id="visorJogador" aria-label="Bolas do jogador"></div></div><div class="score"><span id="nomeCpu">Adversário</span><strong id="pCpu">0</strong><div class="ball-tray" id="visorCpu" aria-label="Bolas do adversário"></div></div></div></div>
       <p id="grupos" aria-live="polite"></p>
       <p id="aviso" aria-live="polite">Toca na mesa para apontar e arrasta para trás para carregar a tacada.</p>
       <div class="mesa"><canvas id="mesa" width="1140" height="640" aria-label="Mesa de sinuca"></canvas></div>
@@ -37,7 +37,7 @@
     </aside>
   </div>
 </main>
-<footer class="site-footer">DueloPix · Sinuca contra o computador.</footer>
+<footer class="site-footer">DueloPix · Sinuca jogador contra jogador.</footer>
 <div id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-card"><div class="pill">Fim da partida</div><h2 id="resultTitle">Ganhaste!</h2><p id="resultText"></p><div class="result-actions"><button id="rematchBtn" class="acao">Revanche</button><button id="declineRematchBtn" class="acao secondary">Não</button></div><div class="rematch-status" id="rematchStatus"></div></div></div>
 <script>
 (()=>{
@@ -155,7 +155,7 @@ function drawOpponentMarks(c,dir){
 }
 
 function newBall(x,y,props){const b=Object.assign({x,y,vx:0,vy:0,q:[0,0,0,1]},props);b.tex=makeTexture(b);return b;}
-function reset(){clearTimeout(cpuTimer);clearInterval(turnTimer);turnStartedAt=Date.now();closeResult();balls=[];score={player:0,cpu:0};groups={player:null,cpu:null};pottedBalls=[];eightDropped=false;cueDropped=false;eightEligible=false;settleFrames=0;gameOver=false;moving=false;current='player';ballInHand=false;placementMode=false;dragShot=null;shootButton.textContent='Jogar tacada';balls.push(newBall(270,280,{cue:true}));const rack=[[1],[9,2],[3,8,10],[11,4,12,5],[6,13,7,14,15]];for(let col=0;col<rack.length;col++)for(let row=0;row<rack[col].length;row++){const n=rack[col][row];balls.push(newBall(690+col*31,280+(row-col/2)*27,{id:n,eight:n===8,group:n<=7?'solid':n>=9?'stripe':null}));}aim={x:735,y:280};slider.value=65;powerOut.value='65%';powerOut.textContent='65%';syncUI('Toca na mesa para apontar e arrasta para trás para carregar a tacada.');draw();}
+function reset(){clearTimeout(cpuTimer);clearInterval(turnTimer);turnStartedAt=Date.now();closeResult();balls=[];score={player:0,cpu:0};groups={player:null,cpu:null};pottedBalls=[];eightDropped=false;cueDropped=false;eightEligible=false;settleFrames=0;gameOver=false;moving=false;current='player';ballInHand=false;placementMode=false;dragShot=null;shootButton.textContent='Jogar tacada';balls.push(newBall(270,280,{cue:true}));const rack=[[1],[9,2],[3,8,10],[11,4,12,5],[6,13,7,14,15]];for(let col=0;col<rack.length;col++)for(let row=0;row<rack[col].length;row++){const n=rack[col][row];balls.push(newBall(690+col*31,280+(row-col/2)*27,{id:n,eight:n===8,group:n<=7?'solid':n>=9?'stripe':null}));}aim={x:735,y:280};slider.value=65;powerOut.value='65%';powerOut.textContent='65%';syncUI('Cria ou entra numa sala para jogar contra outro jogador.');draw();}
 function groupText(){if(groups.player===null)return'Grupos ainda por atribuir: a primeira bola encaçapada legalmente escolhe lisas ou listradas.';const labels={solid:'lisas',stripe:'listradas'};return`Tu: ${labels[groups.player]} (${remaining(groups.player)} por encaçapar) · Computador: ${labels[groups.cpu]} (${remaining(groups.cpu)} por encaçapar).`;}
 function ballTray(group){
   if(!group)return '<span class="tray-empty">—</span>';
@@ -170,12 +170,12 @@ function syncUI(message){
   document.getElementById('visorCpu').innerHTML=ballTray(groups.cpu);
   groupStatus.textContent=groupText();
   if(message)status.textContent=message;
-  shootButton.disabled=moving||current!==localPlayer||gameOver||placementMode||!cue();
+  shootButton.disabled=!onlineReady||moving||current!==localPlayer||gameOver||placementMode||!cue();
 }
 function posFromEvent(e){const rect=canvas.getBoundingClientRect();return{x:(e.clientX-rect.left)*W/rect.width-M,y:(e.clientY-rect.top)*H/rect.height-M};}
 function setPower(pct){slider.value=pct;powerOut.value=pct+'%';powerOut.textContent=pct+'%';}
 function pullVector(d){return{x:d.start.x-d.current.x,y:d.start.y-d.current.y};}
-function pointerMove(e){if(current!==localPlayer||moving||gameOver)return;const p=posFromEvent(e);
+function pointerMove(e){if(!onlineReady||current!==localPlayer||moving||gameOver)return;const p=posFromEvent(e);
   if(dragShot&&dragShot.pointerId===e.pointerId){dragShot.current=p;const pull=pullVector(dragShot),len=Math.hypot(pull.x,pull.y);
     const along=Math.max(0,pull.x*dragShot.dir.x+pull.y*dragShot.dir.y);
     if(along>8){dragShot.moved=true;status.textContent='Puxa para trás para aumentar a força.';}
@@ -183,7 +183,7 @@ function pointerMove(e){if(current!==localPlayer||moving||gameOver)return;const 
     const c=cue();if(c)aim={x:c.x+dragShot.dir.x*AIM_LEN,y:c.y+dragShot.dir.y*AIM_LEN};
     draw();return;}
   aim=p;draw();}
-function pointerDown(e){if(current!==localPlayer||moving||gameOver)return;const p=posFromEvent(e);if(placementMode){placeCueAt(p.x,p.y);draw();return;}
+function pointerDown(e){if(!onlineReady||current!==localPlayer||moving||gameOver)return;const p=posFromEvent(e);if(placementMode){placeCueAt(p.x,p.y);draw();return;}
   const c=cue();if(!c)return;
   const ax=p.x-c.x,ay=p.y-c.y,alen=Math.hypot(ax,ay)||1;
   dragShot={start:{x:p.x,y:p.y},current:p,pointerId:e.pointerId,moved:false,dir:{x:ax/alen,y:ay/alen},power:0};
@@ -196,8 +196,8 @@ function pointerUp(e){if(!dragShot||dragShot.pointerId!==e.pointerId)return;cons
   draw();}
 canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',e=>{if(dragShot&&dragShot.pointerId===e.pointerId){dragShot=null;status.textContent='Tacada cancelada. Arrasta para trás e larga para tentar novamente.';draw();}});
 slider.addEventListener('input',()=>{powerOut.value=slider.value+'%';powerOut.textContent=slider.value+'%';});
-shootButton.addEventListener('click',()=>{if(gameOver){reset();if(onlineMode)sendState();}else playerShot();});
-function playerShot(){if(moving||current!==localPlayer||gameOver||placementMode)return;const c=cue();if(!c)return;let dx=aim.x-c.x,dy=aim.y-c.y,len=Math.hypot(dx,dy);if(len<4){dx=1;dy=0;len=1;}const power=Number(slider.value)/100;strike(c,dx/len,dy/len,4+power*16);}
+shootButton.addEventListener('click',()=>{if(!onlineReady)return;if(gameOver){reset();if(onlineMode)sendState();}else playerShot();});
+function playerShot(){if(!onlineReady||moving||current!==localPlayer||gameOver||placementMode)return;const c=cue();if(!c)return;let dx=aim.x-c.x,dy=aim.y-c.y,len=Math.hypot(dx,dy);if(len<4){dx=1;dy=0;len=1;}const power=Number(slider.value)/100;strike(c,dx/len,dy/len,4+power*16);}
 function strike(c,dx,dy,speed){if(onlineMode)shotId++;remotePlayback=false;const own=groups[current];eightEligible=!!own&&remaining(own)===0;pottedBalls=[];eightDropped=false;cueDropped=false;c.vx=dx*speed;c.vy=dy*speed;moving=true;settleFrames=0;syncUI(current===localPlayer?'A tua tacada está em movimento…':'O adversário está a jogar…');if(onlineMode)sendState();}
 function pocketBall(ball){if(ball.cue){cueDropped=true;balls=balls.filter(b=>b!==ball);return;}if(ball.eight){eightDropped=true;}else{pottedBalls.push(ball);}balls=balls.filter(b=>b!==ball);}
 function spotFree(x,y){if(x<bounds.left+R||x>bounds.right-R||y<bounds.top+R||y>bounds.bottom-R)return false;if(pockets.some(p=>Math.hypot(p.x-x,p.y-y)<POCKET_CAPTURE_R+R))return false;return!balls.some(b=>!b.cue&&Math.hypot(b.x-x,b.y-y)<R*2+2);}
