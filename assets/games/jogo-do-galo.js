@@ -69,7 +69,7 @@
     return true;
   }
   function play(i) {
-    if (over || busy || cells[i]) return;
+    if (over || busy || cells[i] || (window.DP_ONLINE && !window.DP_READY)) return;
     cells[i] = human;
     render();
     if (finish()) return;
