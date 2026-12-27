@@ -170,8 +170,41 @@ function drawTable(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#4b321d';roundRect(ct
 function drawCueGuide(c,dir,pull){
   const ux=dir.x,uy=dir.y;
   const guide=rayGuide(c,ux,uy);
+  const pullLen=Math.max(24,Math.min(170,pull||0));
 
-  // Trajetória fina e branca, sem desenhar o taco durante a preparação da tacada.
+  // Taco: fica atrás da branca e acompanha exatamente a direção da tacada.
+  // A linha de trajetória permanece separada, fina e branca.
+  ctx.save();
+  const cueStart=pullLen>24?pullLen+R+8:72;
+  const cueEnd=cueStart+150;
+  const sx=c.x-ux*cueStart,sy=c.y-uy*cueStart;
+  const ex=c.x-ux*cueEnd,ey=c.y-uy*cueEnd;
+  const px=-uy,py=ux;
+
+  ctx.lineCap='round';
+  ctx.strokeStyle='rgba(67,38,18,.95)';
+  ctx.lineWidth=7;
+  ctx.beginPath();
+  ctx.moveTo(sx+px*1.8,sy+py*1.8);
+  ctx.lineTo(ex+px*.6,ey+py*.6);
+  ctx.stroke();
+
+  ctx.strokeStyle='rgba(214,161,87,.98)';
+  ctx.lineWidth=4.5;
+  ctx.beginPath();
+  ctx.moveTo(sx,sy);
+  ctx.lineTo(ex,ey);
+  ctx.stroke();
+
+  ctx.strokeStyle='rgba(248,232,190,.98)';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(sx,sy);
+  ctx.lineTo(c.x-ux*(R+3),c.y-uy*(R+3));
+  ctx.stroke();
+  ctx.restore();
+
+  // Trajetória fina e branca.
   ctx.save();
   ctx.strokeStyle='rgba(255,255,255,.95)';
   ctx.lineWidth=1.5;
@@ -182,7 +215,7 @@ function drawCueGuide(c,dir,pull){
   ctx.stroke();
   ctx.restore();
 
-  // Marca a parte da trajetória junto à bola-alvo, como no estilo da referência.
+  // Marca o ponto de contato/linha da bola-alvo.
   const ownGroup=groups[current];
   if(ownGroup){
     const target=balls
