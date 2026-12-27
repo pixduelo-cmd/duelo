@@ -82,7 +82,7 @@
     aviso.textContent = turn === 'me' ? 'Boa! Espera que a bola pare.' : 'O computador tocou a bola…';
   }
   function cpuShot() {
-    if (over || moving || turn !== 'cpu') return;
+    if (window.DP_ONLINE || over || moving || turn !== 'cpu') return;
     const mine = pieces.filter(p => p.team === 'cpu');
     mine.sort((a, b) => Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y));
     const p = mine[0];
@@ -186,7 +186,7 @@
   window.DP_GAME={
     setSide(side){if(side==='cpu'){turn='cpu';clearTimeout(resetTimer);}},
     getState(){return {pieces,ball,turn,moving,score,over,flash};},
-    setState(st){pieces=st.pieces||pieces;ball=st.ball||ball;turn=st.turn||'me';moving=!!st.moving;score=st.score||score;over=!!st.over;flash=st.flash||null;update();}
+    setState(st,from){const swap=from&&window.DP_SIDE&&from!==window.DP_SIDE;pieces=st.pieces||pieces;if(swap)pieces=pieces.map(p=>({...p,team:p.team==='me'?'cpu':'me'}));ball=st.ball||ball;turn=st.turn||'me';if(swap)turn=turn==='me'?'cpu':'me';moving=!!st.moving;score=st.score||score;if(swap)score={me:score.cpu,cpu:score.me};over=!!st.over;flash=st.flash||null;update();}
   };
   layout(); update(); requestAnimationFrame(frame);
 })();
