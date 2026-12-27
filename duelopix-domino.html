@@ -87,7 +87,7 @@ function encerra(quem,pts,antes=''){
   tela(m);
 }
 function jogaBot(){
-  if(fim||vez!==1)return;
+  if(window.DP_ONLINE||fim||vez!==1)return;
   let melhor=null;
   bot.forEach((t,i)=>lados(t).forEach(l=>{
     const v=t[0]+t[1]+(t[0]===t[1]?6:0);
@@ -118,6 +118,7 @@ function tela(msg){
   if(fim)botao('acoes',Math.max(...pontos)>=50?'Nova partida':'Jogar próxima ronda',nova);
   else if(vez===0&&!eu.some(t=>lados(t).length))botao('acoes',monte.length?'Comprar pedra':'Passar a vez',semJogada);
 }
+window.DP_GAME={setSide(side){},getState(){return {eu,bot,monte,mesa,vez,passes,fim,escolha,pontos};},setState(st,from){const swap=from&&window.DP_SIDE&&from!==window.DP_SIDE;eu=st.eu||eu;bot=st.bot||bot;if(swap)[eu,bot]=[bot,eu];monte=st.monte||[];mesa=st.mesa||[];vez=st.vez??0;if(swap)vez=vez?0:1;passes=st.passes||0;fim=!!st.fim;escolha=null;pontos=st.pontos||pontos;if(swap)pontos=[pontos[1],pontos[0]];tela(fim?'Partida terminada.':(vez?'Vez do adversário.':'É a tua vez.'));}};
 nova();
 </script>
 </body>
