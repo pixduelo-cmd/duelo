@@ -71,7 +71,7 @@ function connectRoom(code,creating=false){
   }
   if(m.type==='ready'){onlineReady=true;setOnline('1 vs 1 online','Tu jogas com '+(localColor==='w'?'brancas':'pretas')+'.');$('asideText').textContent='Partida 1 vs 1. Só podes mover as tuas peças.';if(localColor==='w')sendState()}
   if(m.type==='state'&&m.state)applyNet(m.state);
-  if(m.type==='opponent_left'){setOnline('Vitória por abandono','O outro jogador saiu da sala.');alert('O outro jogador abandonou. Vitória por abandono.');leaveRoom()}
+  if(m.type==='opponent_left'){onlineReady=false;onlineMode=true;setOnline('Vitória por abandono','O adversário abandonou a partida.');$('asideText').textContent='🏆 O adversário abandonou a partida. Tu ganhaste por abandono.';const aviso=$('aviso');aviso.classList.remove('xeque-alerta');aviso.classList.add('mate-alerta');aviso.textContent='🏆 VITÓRIA POR ABANDONO! O adversário abandonou a partida. Tu ganhaste.';$('createRoom').disabled=false;$('joinRoom').disabled=false;$('roomCode').disabled=false;if(ws){try{ws.close()}catch{}}}
  };
  ws.onclose=()=>{if(onlineMode){onlineReady=false;setOnline('Ligação terminada','A sala foi encerrada.');$('createRoom').disabled=false;$('joinRoom').disabled=false;$('roomCode').disabled=false}};
 }
