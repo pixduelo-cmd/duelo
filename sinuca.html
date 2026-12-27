@@ -191,10 +191,66 @@ function finishTurn(){if(eightDropped){gameOver=true;const won=eightEligible&&!c
   else if(ownPotted){syncUI('Encaçapaste uma bola do teu grupo e continuas.');}
   else{syncUI(current==='player'?'Nenhuma bola do teu grupo foi encaçapada. É a tua vez.':'Nenhuma bola do grupo do computador foi encaçapada. Vez do computador.');}
   if(current==='cpu'&&!gameOver&&!onlineMode)cpuTimer=setTimeout(computerShot,850);}
-function computerShot(){if(current!=='cpu'||gameOver||moving||onlineMode)return;if(ballInHand&&!cue())placeCpuCue();const c=cue();if(!c)return;let targets;if(groups.cpu){targets=balls.filter(b=>!b.cue&&!b.eight&&b.group===groups.cpu);if(!targets.length)targets=balls.filter(b=>b.eight);}else{targets=balls.filter(b=>!b.cue&&!b.eight);}if(!targets.length)return;
-  let best=null;for(const target of targets)for(const p of pockets){let vx=p.x-target.x,vy=p.y-target.y,d=Math.hypot(vx,vy)||1;const tx=target.x-vx/d*(R*1.9),ty=target.y-vy/d*(R*1.9),a=Math.atan2(ty-c.y,tx-c.x),dist=Math.hypot(tx-c.x,ty-c.y);if(!best||dist<best.dist)best={a,dist};}
-  const angle=best?best.a+(Math.random()-.5)*.12:0;strike(c,Math.cos(angle),Math.sin(angle),8.0);}
-function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function pointSegDistance(px,py,ax,ay,bx,by){const sx=bx-ax,sy=by-ay,den=sx*sx+sy*sy||1,k=Math.max(0,Math.min(1,((px-ax)*sx+(py-ay)*sy)/den));return Math.hypot(px-(ax+k*sx),py-(ay+k*sy));}
+function pathClear(ax,ay,bx,by,ignore=[]){
+  return balls.every(b=>b.cue||b.fora||ignore.includes(b)||pointSegDistance(b.x,b.y,ax,ay,bx,by)>R*2.12);
+}
+function shotPower(c,tx,ty,px,py){
+  const d1=Math.hypot(tx-c.x,ty-c.y),d2=Math.hypot(px-tx,py-ty);
+  return Math.max(5.8,Math.min(12.8,6.1+d1*.007+d2*.005));
+}
+function computerShot(){
+  if(current!=='cpu'||gameOver||moving||onlineMode)return;
+  if(ballInHand&&!cue())placeCpuCue();
+  const c=cue();if(!c)return;
+
+  let targets;
+  if(groups.cpu){
+    targets=balls.filter(b=>!b.cue&&!b.eight&&!b.fora&&b.group===groups.cpu);
+    if(!targets.length)targets=balls.filter(b=>!b.cue&&!b.fora&&b.eight);
+  }else{
+    targets=balls.filter(b=>!b.cue&&!b.eight&&!b.fora);
+  }
+  if(!targets.length)return;
+
+  const candidates=[];
+  for(const target of targets){
+    for(const p of pockets){
+      const tx=p.x-target.x,ty=p.y-target.y,tp=Math.hypot(tx,ty)||1;
+      const ux=tx/tp,uy=ty/tp;
+      const contactX=target.x-ux*R*2.02,contactY=target.y-uy*R*2.02;
+      const cueDx=contactX-c.x,cueDy=contactY-c.y,cueDist=Math.hypot(cueDx,cueDy)||1;
+      if(!pathClear(c.x,c.y,contactX,contactY,[c,target]))continue;
+      if(!pathClear(target.x,target.y,p.x,p.y,[c,target]))continue;
+
+      const qx=cueDx/cueDist,qy=cueDy/cueDist;
+      const dot=Math.max(-1,Math.min(1,qx*ux+qy*uy));
+      const cut=Math.acos(dot);
+      if(dot<0.18)continue;
+
+      const power=shotPower(c,contactX,contactY,p.x,p.y);
+      const score=dot*7-cut*1.8-cueDist*.0035-tp*.0018+(target.eight?1.2:0);
+      candidates.push({score,angle:Math.atan2(cueDy,cueDx),power,target,p});
+    }
+  }
+
+  // Se não houver uma linha direta, procura a melhor saída segura para a tabela.
+  if(!candidates.length){
+    let fallback=null;
+    for(const target of targets){
+      const dx=target.x-c.x,dy=target.y-c.y,d=Math.hypot(dx,dy)||1;
+      if(!pathClear(c.x,c.y,target.x,target.y,[c,target]))continue;
+      const score=-d*.004;
+      if(!fallback||score>fallback.score)fallback={score,angle:Math.atan2(dy,dx),power:7.2};
+    }
+    if(fallback)return strike(c,Math.cos(fallback.angle),Math.sin(fallback.angle),fallback.power);
+    return;
+  }
+
+  candidates.sort((a,b)=>b.score-a.score);
+  const best=candidates[0];
+  strike(c,Math.cos(best.angle),Math.sin(best.angle),best.power);
+}function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function circulo(x,y,r,cor){ctx.fillStyle=cor;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
 function degrade(x,y,r1,r2,c1,c2){const g=ctx.createRadialGradient(x,y,r1,x,y,r2);g.addColorStop(0,c1);g.addColorStop(1,c2);return g;}
 function caixa(x,y,w,h,raio,cor){ctx.fillStyle=cor;ctx.beginPath();ctx.roundRect(x,y,w,h,raio);ctx.fill();}
