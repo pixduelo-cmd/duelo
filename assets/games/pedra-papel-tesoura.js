@@ -81,5 +81,10 @@
     escolhas.querySelectorAll('button').forEach(b => b.disabled = false);
     update();
   }
+  window.DP_GAME={
+    setSide(side){},
+    getState(){return {history,score,over,busy};},
+    setState(st){history=st.history||[];score=st.score||{me:0,cpu:0};over=!!st.over;busy=false;update();if(st.history?.length){const last=st.history[st.history.length-1];iconeTu.innerHTML=ICON[last];}escolhas.querySelectorAll('button').forEach(b=>b.disabled=over);}
+  };
   reset();
 })();
