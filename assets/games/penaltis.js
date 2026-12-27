@@ -120,7 +120,7 @@
   window.DP_GAME={
     setSide(side){if(side==='cpu'){state.phase='def';}},
     getState(){return JSON.parse(JSON.stringify(state));},
-    setState(st){Object.assign(state,st||{});pipCount();phaseText();}
+    setState(st,from){Object.assign(state,st||{});if(from&&window.DP_SIDE&&from!==window.DP_SIDE)[state.tu,state.cpu]=[state.cpu,state.tu];pipCount();phaseText();}
   };
   reset();
 })();
