@@ -99,7 +99,7 @@
   window.DP_GAME={
     setSide(side){},
     getState(){return {mine:onlineMine,score,over,round:onlineRound,resolved:resolvedRound};},
-    setState(st){if(st?.mine){onlineRemote=st.mine;onlineRound=st.round??onlineRound;score=st.score||score;over=!!st.over;resolveOnline();}else{score=st?.score||score;over=!!st?.over;update();}}
+    setState(st,from){const swap=from&&window.DP_SIDE&&from!==window.DP_SIDE;if(st?.mine){onlineRemote=st.mine;onlineRound=st.round??onlineRound;score=st.score||score;if(swap)score={me:score.cpu,cpu:score.me};over=!!st.over;resolveOnline();}else{score=st?.score||score;if(swap)score={me:score.cpu,cpu:score.me};over=!!st?.over;update();}}
   };
   reset();
 })();
