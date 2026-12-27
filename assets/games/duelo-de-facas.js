@@ -156,5 +156,10 @@
   acoes.append(throwBtn, nova);
   aviso.textContent = 'Toca no alvo (ou na barra de espaço) quando houver espaço entre as facas.';
   update();
+  window.DP_GAME={
+    setSide(side){if(side==='cpu'){turn='cpu';clearTimeout(cpuTimer);cpuIntent=null;}},
+    getState(){return {rot,vel,stuck,flying,falling,turn,busy,score,streak,over,shake};},
+    setState(st){rot=st.rot||0;vel=st.vel||.018;stuck=st.stuck||[];flying=st.flying||null;falling=st.falling||[];turn=st.turn||'me';busy=!!st.busy;score=st.score||score;streak=st.streak||0;over=!!st.over;shake=st.shake||0;update();}
+  };
   requestAnimationFrame(frame);
 })();
