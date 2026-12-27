@@ -183,5 +183,10 @@
   nova.type = 'button'; nova.id = 'nova'; nova.textContent = 'Nova partida';
   nova.addEventListener('click', () => { score = { me: 0, cpu: 0 }; over = false; reset('me'); });
   acoes.append(nova);
+  window.DP_GAME={
+    setSide(side){if(side==='cpu'){turn='cpu';clearTimeout(resetTimer);}},
+    getState(){return {pieces,ball,turn,moving,score,over,flash};},
+    setState(st){pieces=st.pieces||pieces;ball=st.ball||ball;turn=st.turn||'me';moving=!!st.moving;score=st.score||score;over=!!st.over;flash=st.flash||null;update();}
+  };
   layout(); update(); requestAnimationFrame(frame);
 })();
