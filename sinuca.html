@@ -111,9 +111,8 @@ function setPower(pct){slider.value=pct;powerOut.value=pct+'%';powerOut.textCont
 function pullVector(d){return{x:d.start.x-d.current.x,y:d.start.y-d.current.y};}
 function pointerMove(e){if(current!==localPlayer||moving||gameOver)return;const p=posFromEvent(e);
   if(dragShot&&dragShot.pointerId===e.pointerId){dragShot.current=p;const pull=pullVector(dragShot),len=Math.hypot(pull.x,pull.y);
-    if(!dragShot.dir){if(len<10)return;dragShot.dir={x:pull.x/len,y:pull.y/len};dragShot.moved=true;status.textContent='Direcção fixada. Continua a puxar para trás para aumentar a força.';}
     const along=Math.max(0,pull.x*dragShot.dir.x+pull.y*dragShot.dir.y);
-    if(along>8)dragShot.moved=true;
+    if(along>8){dragShot.moved=true;status.textContent='Puxa para trás para aumentar a força.';}
     dragShot.power=Math.min(1,along/MAX_PULL);setPower(Math.max(20,Math.round(dragShot.power*100)));
     const c=cue();if(c)aim={x:c.x+dragShot.dir.x*AIM_LEN,y:c.y+dragShot.dir.y*AIM_LEN};
     draw();return;}
@@ -121,7 +120,9 @@ function pointerMove(e){if(current!==localPlayer||moving||gameOver)return;const 
 function pointerDown(e){if(current!==localPlayer||moving||gameOver)return;const p=posFromEvent(e);if(placementMode){placeCueAt(p.x,p.y);draw();return;}
   const c=cue();if(!c)return;
   const clickDist=Math.hypot(p.x-c.x,p.y-c.y);if(clickDist>R*3){aim=p;draw();return;}
-  dragShot={start:{x:c.x,y:c.y},current:p,pointerId:e.pointerId,moved:false,dir:null,power:0};canvas.setPointerCapture(e.pointerId);
+  const ax=aim.x-c.x,ay=aim.y-c.y,alen=Math.hypot(ax,ay)||1;
+  dragShot={start:{x:c.x,y:c.y},current:p,pointerId:e.pointerId,moved:false,dir:{x:ax/alen,y:ay/alen},power:0};
+  canvas.setPointerCapture(e.pointerId);
   status.textContent='Segura e puxa a partir da bola branca. Puxa no sentido contrário ao da tacada para aumentar a força.';draw();}
 function pointerUp(e){if(!dragShot||dragShot.pointerId!==e.pointerId)return;const d=dragShot;dragShot=null;
   const pull=pullVector(d),len=Math.hypot(pull.x,pull.y);
