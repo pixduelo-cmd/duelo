@@ -6,31 +6,33 @@
 <title>DueloPix Xadrez</title>
 <meta name="description" content="Jogo de xadrez contra o computador, sem dinheiro. Jogue com as brancas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{--fundo:#0d3550;--clara:#fbf7ea;--escura:#3d7ea6;--luz:#ffcf3f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--fundo)}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--fundo:#08202f;--clara:#eee8d6;--escura:#356d91}}
-body{margin:0;background:var(--fundo);color:#fff;font:16px system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:14px}
-.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;padding:10px 12px;background:#0a2b40;border-radius:10px}
-.topnav a{color:#fff;text-decoration:none;font-weight:650}
-.topnav span{display:flex;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-size:1.6rem}
-#tab{display:grid;grid-template-columns:repeat(8,1fr);border-radius:8px;overflow:hidden}
-#tab button{aspect-ratio:1;border:0;padding:0;background:var(--clara);color:#111;font-size:min(9.5vw,48px);line-height:1;cursor:pointer}
-#tab button.e{background:var(--escura)}
-#tab button.sel{background:var(--luz)}
-#tab button.alvo{box-shadow:inset 0 0 0 4px var(--luz)}
-#nova{background:var(--luz);color:#111;border:0;border-radius:8px;padding:10px 16px;font:700 16px system-ui;cursor:pointer}
-</style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<main>
-<nav class="topnav"><a href="index.html">DueloPix</a><span><a href="duelopix-domino.html">Dominó</a><a href="duelopix-xadrez.html">Xadrez</a><a href="sinuca.html">Sinuca</a></span></nav>
-<h1>DueloPix</h1>
-<p id="aviso" aria-live="polite"></p>
-<div id="tab"></div>
-<p><button id="nova">Nova partida</button></p>
+<header class="site-header">
+  <div class="site-bar">
+    <a class="brand" href="index.html" aria-label="DueloPix — página inicial"><span class="brand-mark" aria-hidden="true">DP</span><span class="brand-copy"><strong>DueloPix</strong><small>Jogos de estratégia</small></span></a>
+    <nav class="site-nav" aria-label="Navegação principal"><a href="index.html">Jogos</a><a href="duelopix-domino.html">Dominó</a><a href="duelopix-xadrez.html" aria-current="page">Xadrez</a><a href="sinuca.html">Sinuca</a></nav>
+    <a class="header-cta" href="index.html#catalogo">Todos os jogos <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main class="game-page">
+  <header class="game-header"><div><span class="game-kicker">Partida local</span><h1>Xadrez</h1><p>Joga com as brancas e prepara a tua próxima jogada contra o computador.</p></div><span class="game-badge">Contra o computador</span></header>
+  <div class="game-layout">
+    <section class="play-panel" aria-label="Tabuleiro de xadrez">
+      <p id="aviso" class="game-notice" aria-live="polite"></p>
+      <div class="chess-frame"><div id="tab"></div></div>
+      <div class="chess-controls"><button id="nova" class="game-button">Nova partida</button></div>
+    </section>
+    <aside class="game-aside">
+      <h2>O teu duelo</h2>
+      <p>Tu jogas com as brancas. O computador responde automaticamente depois de cada lance.</p>
+      <div class="aside-rule"></div>
+      <ul class="aside-list"><li>Clica numa peça para ver os destinos legais.</li><li>Escolhe uma casa realçada para fazer o lance.</li><li>Na promoção, o peão transforma-se automaticamente em dama.</li></ul>
+    </aside>
+  </div>
 </main>
+<footer class="site-footer">DueloPix · Xadrez contra o computador.</footer>
 <script src="lib/chess.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
