@@ -13,7 +13,7 @@
     t: '<svg viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><circle cx="20" cy="13" r="5" fill="none" stroke="#8b969d" stroke-width="3"/><circle cx="44" cy="13" r="5" fill="none" stroke="#8b969d" stroke-width="3"/><path d="M23 18l18 34M41 18L23 52" stroke="#8b969d" stroke-width="4" stroke-linecap="round"/></svg>',
     '?': '<span aria-hidden="true">?</span>'
   };
-  let history = [], score = { me: 0, cpu: 0 }, over = false, busy = false;
+  let history = [], score = { me: 0, cpu: 0 }, over = false, busy = false, onlineMine = null, onlineRemote = null, onlineRound = 0, resolvedRound = -1;
 
   for (const k of ['p', 'papel', 't']) {
     const b = document.createElement('button');
@@ -49,6 +49,7 @@
   }
   function choose(mine) {
     if (busy || over) return;
+    if (window.DP_ONLINE) { onlineMine = mine; busy = true; aviso.textContent = 'Jogada enviada. Aguarda o adversário…'; escolhas.querySelectorAll('button').forEach(b => b.disabled = true); return; }
     busy = true;
     const theirs = cpuChoice();
     history.push(mine);
@@ -72,8 +73,22 @@
       setTimeout(() => { busy = false; escolhas.querySelectorAll('button').forEach(b => b.disabled = false); iconeTu.innerHTML = ICON['?']; iconeCpu.innerHTML = ICON['?']; }, 700);
     }, 1380);
   }
+  function resolveOnline() {
+    if (!window.DP_ONLINE || resolvedRound === onlineRound || !onlineMine || !onlineRemote) return;
+    resolvedRound = onlineRound;
+    const mine = onlineMine, theirs = onlineRemote;
+    history.push(mine);
+    iconeTu.innerHTML = ICON[mine]; iconeCpu.innerHTML = ICON[theirs];
+    let text;
+    if (mine === theirs) text = `Empate: ${NAME[mine]} contra ${NAME[theirs]}.`;
+    else if (BEATS[mine] === theirs) { score.me++; text = `${NAME[mine]} vence ${NAME[theirs]}.`; }
+    else { score.cpu++; text = `${NAME[theirs]} vence ${NAME[mine]}.`; }
+    update(); aviso.textContent=text;
+    if(score.me>=3||score.cpu>=3){over=true;contagem.textContent=score.me>=3?'Ganhaste o duelo!':'O adversário ganhou o duelo.';acoes.querySelector('#nova').textContent='Novo duelo';return;}
+    setTimeout(()=>{onlineMine=null;onlineRemote=null;busy=false;onlineRound++;contagem.textContent=`${score.me} – ${score.cpu}`;iconeTu.innerHTML=ICON['?'];iconeCpu.innerHTML=ICON['?'];escolhas.querySelectorAll('button').forEach(b=>b.disabled=false);aviso.textContent='Escolhe a tua jogada.'},450);
+  }
   function reset() {
-    history = []; score = { me: 0, cpu: 0 }; over = false; busy = false;
+    history = []; score = { me: 0, cpu: 0 }; over = false; busy = false; onlineMine = null; onlineRemote = null; onlineRound = 0; resolvedRound = -1;
     iconeTu.innerHTML = ICON['?']; iconeCpu.innerHTML = ICON['?'];
     contagem.textContent = 'Melhor de cinco';
     aviso.textContent = 'Escolhe a tua jogada.';
@@ -83,8 +98,8 @@
   }
   window.DP_GAME={
     setSide(side){},
-    getState(){return {history,score,over,busy};},
-    setState(st){history=st.history||[];score=st.score||{me:0,cpu:0};over=!!st.over;busy=false;update();if(st.history?.length){const last=st.history[st.history.length-1];iconeTu.innerHTML=ICON[last];}escolhas.querySelectorAll('button').forEach(b=>b.disabled=over);}
+    getState(){return {mine:onlineMine,score,over,round:onlineRound,resolved:resolvedRound};},
+    setState(st){if(st?.mine){onlineRemote=st.mine;onlineRound=st.round??onlineRound;score=st.score||score;over=!!st.over;resolveOnline();}else{score=st?.score||score;over=!!st?.over;update();}}
   };
   reset();
 })();
