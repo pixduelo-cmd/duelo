@@ -180,7 +180,7 @@
     return best;
   }
   function cpuTurn() {
-    if (over) return;
+    if (window.DP_ONLINE || over) return;
     turn = 'cpu'; rollDie();
   }
   const lancar = document.createElement('button');
@@ -194,7 +194,7 @@
   window.DP_GAME={
     setSide(side){if(side==='cpu')PL.me.name='Adversário';},
     getState(){return {pawns,turn,busy,over,pending,roll,score};},
-    setState(st){pawns=st.pawns||pawns;turn=st.turn||'me';busy=!!st.busy;over=!!st.over;pending=st.pending||[];roll=st.roll||0;score=st.score||score;setDie(roll||1);update();}
+    setState(st,from){const swap=from&&window.DP_SIDE&&from!==window.DP_SIDE;pawns=st.pawns||pawns;if(swap)pawns={me:pawns.cpu,cpu:pawns.me};turn=st.turn||'me';if(swap)turn=turn==='me'?'cpu':'me';busy=!!st.busy;over=!!st.over;pending=st.pending||[];roll=st.roll||0;score=st.score||score;if(swap)score={me:score.cpu,cpu:score.me};setDie(roll||1);update();}
   };
   aviso.textContent = 'Tira 6 para pôr um peão na pista. Lança o dado.';
 })();
