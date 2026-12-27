@@ -191,5 +191,10 @@
   nova.addEventListener('click', () => { pawns = { me: [-1, -1], cpu: [-1, -1] }; over = false; busy = false; pending = []; roll = 0; turn = 'me'; nova.textContent = 'Nova partida'; setDie(1); aviso.textContent = 'Tira 6 para pôr um peão na pista. Lança o dado.'; dadoTxt.textContent = 'Lança o dado'; update(); });
   acoes.append(lancar, nova);
   build(); setDie(1); update();
+  window.DP_GAME={
+    setSide(side){if(side==='cpu')PL.me.name='Adversário';},
+    getState(){return {pawns,turn,busy,over,pending,roll,score};},
+    setState(st){pawns=st.pawns||pawns;turn=st.turn||'me';busy=!!st.busy;over=!!st.over;pending=st.pending||[];roll=st.roll||0;score=st.score||score;setDie(roll||1);update();}
+  };
   aviso.textContent = 'Tira 6 para pôr um peão na pista. Lança o dado.';
 })();
