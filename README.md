@@ -34,7 +34,7 @@ O Supabase ainda não está ligado: os jogos actuais são locais e não guardam 
 
 ## Sugestões para jogos futuros
 
-A página inicial apresenta como ideias, ainda não implementadas, **Damas**, **Quatro em linha** e **Reversi**. São bons próximos candidatos para partidas curtas contra o computador; não aparecem como jogos disponíveis até serem efectivamente desenvolvidos.
+A página inicial apresenta como ideias, ainda não implementadas, **Jogo do galo** (jogo da velha), **Damas**, **Penáltis**, **Futebol de botão**, **Duelo de facas**, **Ludo rápido**, **Pedra, papel e tesoura** e **Mau-Mau**. Não aparecem como jogos disponíveis até serem efectivamente desenvolvidos.
 
 ## Verificação
 
