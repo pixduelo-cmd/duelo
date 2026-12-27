@@ -198,37 +198,26 @@ function finishTurn(){if(eightDropped){gameOver=true;clearInterval(turnTimer);tu
     const first=pottedBalls.find(b=>b&&!b.eight&&!b.cue&&b.group)?.group;
     if(first){groups[shooter]=first;groups[otherPlayer(shooter)]=first==='solid'?'stripe':'solid';}
   }
-  const shooterGroup=groups[shooter];
-  const ownPotted=!scratched&&pottedBalls.some(b=>b&&!b.eight&&!b.cue&&b.group===shooterGroup);
-  const keepTurn=!scratched&&ownPotted;
+  // Cada tacada termina a vez imediatamente, sem esperar os 30s.
+  // O cronómetro é apenas o limite máximo para iniciar uma tacada.
+  current=otherPlayer(shooter);
+  turnStartedAt=Date.now();
+  ballInHand=scratched;
+  placementMode=scratched&&current==='player';
+  if(!scratched){ballInHand=false;placementMode=false;}
   if(onlineMode){
-    turnStartedAt=Date.now();
-    if(!keepTurn){
-      current=otherPlayer(shooter);
-      ballInHand=scratched;
-      placementMode=scratched&&current==='player';
-    }else{
-      current=shooter;
-      ballInHand=false;
-      placementMode=false;
-    }
-    if(!scratched&&!keepTurn){ballInHand=false;placementMode=false;}
     syncUI(scratched
       ? (current==='player'?'Falta: a branca caiu. Coloca-a num ponto livre.':'Falta do adversário. A vez passou para ti.')
-      : (keepTurn?'Boa! Encaçapaste uma bola do teu grupo. Continuas a jogar.':(current==='player'?'Fim da tacada. É a tua vez.':'Fim da tacada. A vez passou para o adversário.')));
+      : (current==='player'?'Tacada concluída. É a tua vez.':'Tacada concluída. A vez passou para o adversário.'));
+    sendState();
     return;
   }
   if(scratched){
-    current=otherPlayer(shooter);turnStartedAt=Date.now();ballInHand=true;placementMode=current==='player';
-  }else if(!keepTurn){
-    current=otherPlayer(shooter);turnStartedAt=Date.now();ballInHand=false;placementMode=false;
+    syncUI(current==='player'?'Falta: a branca caiu. Toca num ponto livre da mesa para a colocares.':'Falta do jogador. O computador recebe a bola na mão.');
   }else{
-    current=shooter;turnStartedAt=Date.now();ballInHand=false;placementMode=false;
+    syncUI(current==='player'?'Tacada concluída. É a tua vez.':'Tacada concluída. Vez do computador.');
   }
-  if(scratched){syncUI(current==='player'?'Falta: a branca caiu. Toca num ponto livre da mesa para a colocares.':'Falta do jogador. O computador coloca a branca e recebe a bola na mão.');}
-  else if(keepTurn){syncUI('Encaçapaste uma bola do teu grupo. Continuas a jogar.');}
-  else{syncUI(current==='player'?'Nenhuma bola do teu grupo foi encaçapada. É a tua vez.':'Nenhuma bola do grupo do computador foi encaçapada. Vez do computador.');}
-  if(current==='cpu'&&!gameOver&&!onlineMode)cpuTimer=setTimeout(computerShot,850);}
+  if(current==='cpu'&&!gameOver)cpuTimer=setTimeout(computerShot,850);}
 function pointSegDistance(px,py,ax,ay,bx,by){const sx=bx-ax,sy=by-ay,den=sx*sx+sy*sy||1,k=Math.max(0,Math.min(1,((px-ax)*sx+(py-ay)*sy)/den));return Math.hypot(px-(ax+k*sx),py-(ay+k*sy));}
 function pathClear(ax,ay,bx,by,ignore=[]){
   return balls.every(b=>b.cue||b.fora||ignore.includes(b)||pointSegDistance(b.x,b.y,ax,ay,bx,by)>R*2.12);
