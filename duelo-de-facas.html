@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Desafio arcade de pontaria contra o computador: lança facas no tronco giratório sem bater nas facas já espetadas.">
+<title>DueloPix — Duelo de facas</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/games.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-bar">
+    <a class="brand" href="index.html" aria-label="DueloPix — página inicial"><span class="brand-mark" aria-hidden="true">DP</span><span class="brand-copy"><strong>DueloPix</strong><small>Jogos de estratégia</small></span></a>
+    <nav class="site-nav" aria-label="Navegação principal"><a href="index.html">Jogos</a><a href="index.html#mesa">Mesa</a><a href="index.html#rapidos">Rápidos</a><a href="index.html#cartas">Cartas</a><a href="duelo-de-facas.html" aria-current="page">Facas</a></nav>
+    <a class="header-cta" href="index.html#catalogo">Todos os jogos <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main class="game-page">
+  <header class="game-header"><div><span class="game-kicker">Duelo de pontaria</span><h1>Duelo de facas</h1><p>Espera pelo momento certo e lança. Se a faca bater noutra faca, o ponto vai para o adversário. Quem fizer cinco acertos primeiro ganha.</p></div><span class="game-badge">Contra o computador</span></header>
+  <div class="game-layout">
+    <section class="play-panel" aria-label="Duelo de facas">
+      <div class="round-info"><p id="placar"></p><p id="rival"></p></div>
+      <div class="knife-hud"><span class="turn-chip" id="turnoChip"><i></i><span id="turnoTxt"></span></span><div class="score-pips"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="knife-stage"><canvas id="tronco" width="460" height="640" aria-label="Tronco giratório. Toca para lançar a faca."></canvas></div>
+      <p id="aviso" class="action-status" aria-live="polite"></p>
+      <div id="acoes" class="game-actions"></div>
+    </section>
+    <aside class="game-aside">
+      <span class="pill">Como se joga</span>
+      <h2>Regras do desafio</h2>
+      <ul class="rule-list"><li>Lança facas estilizadas num tronco giratório, alternando com o computador.</li><li>Toca no alvo ou carrega em Lançar (ou na barra de espaço) para atirar.</li><li>Se a faca acertar numa faca já espetada, perdes o turno e o ponto vai para o adversário.</li><li>A cada três acertos o tronco muda de velocidade ou de sentido.</li></ul>
+      <div class="aside-rule"></div>
+      <p>Versão estilizada de um desafio de pontaria, sem violência explícita. Sem dinheiro nem apostas.</p>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer">DueloPix · Duelo de facas contra o computador. Sem dinheiro nem apostas.</footer>
+<script src="assets/games/duelo-de-facas.js"></script>
+</body>
+</html>

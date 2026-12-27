@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Jogo do galo (jogo da velha) contra o computador: três em linha, placar de partidas e escolha de quem começa.">
+<title>DueloPix — Jogo do galo</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/games.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-bar">
+    <a class="brand" href="index.html" aria-label="DueloPix — página inicial"><span class="brand-mark" aria-hidden="true">DP</span><span class="brand-copy"><strong>DueloPix</strong><small>Jogos de estratégia</small></span></a>
+    <nav class="site-nav" aria-label="Navegação principal"><a href="index.html">Jogos</a><a href="index.html#mesa">Mesa</a><a href="index.html#rapidos">Rápidos</a><a href="index.html#cartas">Cartas</a><a href="jogo-do-galo.html" aria-current="page">Galo</a></nav>
+    <a class="header-cta" href="index.html#catalogo">Todos os jogos <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main class="game-page">
+  <header class="game-header"><div><span class="game-kicker">Duelo rápido</span><h1>Jogo do galo</h1><p>Três em linha, sem empates forçados. Faz X num espaço livre e tenta travar o computador antes de ele travar-te.</p></div><span class="game-badge">Contra o computador</span></header>
+  <div class="game-layout">
+    <section class="play-panel" aria-label="Jogo do galo">
+      <div class="round-info"><p id="placar"></p><p id="rival"></p></div>
+      <div class="surface-caption"><span>Tabuleiro 3 × 3</span><span>Toca numa casa vazia</span></div>
+      <div id="galo" class="ttt-board" role="grid" aria-label="Tabuleiro 3 por 3"></div>
+      <p id="aviso" class="action-status" aria-live="polite"></p>
+      <div id="acoes" class="game-actions"></div>
+    </section>
+    <aside class="game-aside">
+      <span class="pill">Como se joga</span>
+      <h2>Como ganhar o computador</h2>
+      <ul class="rule-list"><li>O tabuleiro é 3 × 3 e cada jogador coloca uma marca por vez.</li><li>Ganha quem fizer três em linha: horizontal, vertical ou diagonal.</li><li>Se as nove casas ficarem cheias sem linha, a partida é empate.</li><li>O computador procura a melhor jogada, mas às vezes falha.</li></ul>
+      <div class="aside-rule"></div>
+      <p>Partidas locais sem dinheiro nem apostas. O placar guarda-se apenas nesta página.</p>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer">DueloPix · Jogo do galo contra o computador. Sem dinheiro nem apostas.</footer>
+<script src="assets/games/jogo-do-galo.js"></script>
+</body>
+</html>

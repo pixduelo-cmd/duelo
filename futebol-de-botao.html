@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Futebol de botão contra o computador: três botões por lado, tacadas com força por arrasto e direcção fixa.">
+<title>DueloPix — Futebol de botão</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/games.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-bar">
+    <a class="brand" href="index.html" aria-label="DueloPix — página inicial"><span class="brand-mark" aria-hidden="true">DP</span><span class="brand-copy"><strong>DueloPix</strong><small>Jogos de estratégia</small></span></a>
+    <nav class="site-nav" aria-label="Navegação principal"><a href="index.html">Jogos</a><a href="index.html#mesa">Mesa</a><a href="index.html#rapidos">Rápidos</a><a href="index.html#cartas">Cartas</a><a href="futebol-de-botao.html" aria-current="page">Botão</a></nav>
+    <a class="header-cta" href="index.html#catalogo">Todos os jogos <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main class="game-page">
+  <header class="game-header"><div><span class="game-kicker">Duelo de mesa</span><h1>Futebol de botão</h1><p>Toca num dos teus botões e arrasta para trás: a direcção fica fixa e o arrasto define a força. Primeiro a três golos ganha.</p></div><span class="game-badge">Contra o computador</span></header>
+  <div class="game-layout">
+    <section class="play-panel" aria-label="Futebol de botão">
+      <div class="round-info"><p id="placar"></p><p id="rival"></p></div>
+      <div class="legend"><span><i class="dot you-red"></i>Os teus botões</span><span><i class="dot cpu-blue"></i>Botões do computador</span></div>
+      <div class="arena" style="border-color:#164a2f;background:#1b5636"><canvas id="campo" class="botao-canvas" width="600" height="900" aria-label="Campo de futebol de botão. Arrasta a partir de um botão teu para o tocar."></canvas></div>
+      <p id="aviso" class="action-status" aria-live="polite"></p>
+      <div id="acoes" class="game-actions"></div>
+    </section>
+    <aside class="game-aside">
+      <span class="pill">Como se joga</span>
+      <h2>Regras do campo</h2>
+      <ul class="rule-list"><li>Cada equipa tem três botões. No teu turno escolhes um botão e dás-lhe um toque.</li><li>A direcção fixa quando começas a puxar; a distância do arrasto define a força.</li><li>Os botões empurram a bola e batem uns nos outros; a bola que entra na baliza é golo.</li><li>Depois de cada golo, as peças voltam às posições e joga quem sofreu o golo.</li><li>O primeiro a marcar três golos vence.</li></ul>
+      <div class="aside-rule"></div>
+      <p>Física simplificada para partidas rápidas no navegador. Sem dinheiro nem apostas.</p>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer">DueloPix · Futebol de botão contra o computador. Sem dinheiro nem apostas.</footer>
+<script src="assets/games/futebol-de-botao.js"></script>
+</body>
+</html>

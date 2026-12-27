@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Duelo de penáltis contra o computador: bate cinco penáltis, defende outros cinco e decide no desempate súbito.">
+<title>DueloPix — Penáltis</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/games.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-bar">
+    <a class="brand" href="index.html" aria-label="DueloPix — página inicial"><span class="brand-mark" aria-hidden="true">DP</span><span class="brand-copy"><strong>DueloPix</strong><small>Jogos de estratégia</small></span></a>
+    <nav class="site-nav" aria-label="Navegação principal"><a href="index.html">Jogos</a><a href="index.html#mesa">Mesa</a><a href="index.html#rapidos">Rápidos</a><a href="index.html#cartas">Cartas</a><a href="penaltis.html" aria-current="page">Penáltis</a></nav>
+    <a class="header-cta" href="index.html#catalogo">Todos os jogos <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main class="game-page">
+  <header class="game-header"><div><span class="game-kicker">Duelo rápido</span><h1>Penáltis</h1><p>Escolhe o canto, bate e depois passa à baliza para defender. Cinco rondas cada um e desempate súbito se ficar igual.</p></div><span class="game-badge">Contra o computador</span></header>
+  <div class="game-layout">
+    <section class="play-panel" aria-label="Penáltis">
+      <div class="round-info"><p id="placar"></p><p id="rival"></p></div>
+      <div class="surface-caption"><span>Baliza</span><span>Nove zonas de mira</span></div>
+      <div class="penalty-score"><span>Tu</span><div class="score-pips" id="pipsTu"></div><span>Computador</span><div class="score-pips" id="pipsCpu"></div></div>
+      <div class="pitch-frame" id="campo">
+        <div class="goal" id="baliza"></div>
+        <div class="ball" id="bola"></div>
+        <div class="msg" id="msg"><span id="msgTxt"></span></div>
+      </div>
+      <p id="aviso" class="action-status" aria-live="polite"></p>
+      <div id="acoes" class="game-actions"></div>
+    </section>
+    <aside class="game-aside">
+      <span class="pill">Como se joga</span>
+      <h2>Regras do duelo</h2>
+      <ul class="rule-list"><li>São cinco penáltis para cada lado, alternando.</li><li>A baliza está dividida em nove zonas: três colunas e três alturas.</li><li>Para bater, toca numa zona da baliza. Para defender, escolhe a zona para onde te atiras.</li><li>No desempate súbito joga-se ronda a ronda até um desequilíbrio.</li></ul>
+      <div class="aside-rule"></div>
+      <p>Partidas locais, sem dinheiro nem apostas. O placar guarda-se apenas nesta página.</p>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer">DueloPix · Penáltis contra o computador. Sem dinheiro nem apostas.</footer>
+<script src="assets/games/penaltis.js"></script>
+</body>
+</html>

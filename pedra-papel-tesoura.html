@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Pedra, papel e tesoura contra o computador: melhor de cinco, com contagem, animação e um computador que estuda os teus padrões.">
+<title>DueloPix — Pedra, papel e tesoura</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/games.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-bar">
+    <a class="brand" href="index.html" aria-label="DueloPix — página inicial"><span class="brand-mark" aria-hidden="true">DP</span><span class="brand-copy"><strong>DueloPix</strong><small>Jogos de estratégia</small></span></a>
+    <nav class="site-nav" aria-label="Navegação principal"><a href="index.html">Jogos</a><a href="index.html#mesa">Mesa</a><a href="index.html#rapidos">Rápidos</a><a href="index.html#cartas">Cartas</a><a href="pedra-papel-tesoura.html" aria-current="page">Pedra-papel</a></nav>
+    <a class="header-cta" href="index.html#catalogo">Todos os jogos <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main class="game-page">
+  <header class="game-header"><div><span class="game-kicker">Duelo rápido</span><h1>Pedra, papel e tesoura</h1><p>Escolhe a tua jogada e espera pela contagem. O computador aprende com as tuas escolhas: tenta ser imprevisível.</p></div><span class="game-badge">Contra o computador</span></header>
+  <div class="game-layout">
+    <section class="play-panel" aria-label="Pedra, papel e tesoura">
+      <div class="round-info"><p id="placar"></p><p id="rival"></p></div>
+      <div class="surface-caption"><span>Duelo</span><span>Melhor de cinco</span></div>
+      <div class="rps-row"><div class="rps-hand" id="maoTu"><small>Tu</small><span class="icon" id="iconeTu">?</span></div><span class="rps-vs">VS</span><div class="rps-hand" id="maoCpu"><small>Computador</small><span class="icon" id="iconeCpu">?</span></div></div>
+      <p class="rps-count" id="contagem" aria-live="polite">Melhor de cinco</p>
+      <div class="rps-choices" id="escolhas"></div>
+      <p id="aviso" class="action-status" aria-live="polite"></p>
+      <div id="acoes" class="game-actions"></div>
+    </section>
+    <aside class="game-aside">
+      <span class="pill">Como se joga</span>
+      <h2>Como se joga</h2>
+      <ul class="rule-list"><li>Pedra ganha à tesoura, tesoura ganha ao papel e papel ganha à pedra.</li><li>O duelo é melhor de cinco; a primeira a ganhar três rondas vence.</li><li>Há uma contagem antes da revelação: a tua escolha fica registada nesse momento.</li><li>Em caso de igualdade, a ronda repete-se sem contar para o placar.</li></ul>
+      <div class="aside-rule"></div>
+      <p>O computador não usa dados pessoais: só a sequência de jogadas desta partida. Sem dinheiro nem apostas.</p>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer">DueloPix · Pedra, papel e tesoura contra o computador. Sem dinheiro nem apostas.</footer>
+<script src="assets/games/pedra-papel-tesoura.js"></script>
+</body>
+</html>

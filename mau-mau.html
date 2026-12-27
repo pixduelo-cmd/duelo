@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Mau-Mau contra o computador: cartas de acção, +2 que acumula, escolha de cor com o valete e o grito de Mau!">
+<title>DueloPix — Mau-Mau</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/games.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-bar">
+    <a class="brand" href="index.html" aria-label="DueloPix — página inicial"><span class="brand-mark" aria-hidden="true">DP</span><span class="brand-copy"><strong>DueloPix</strong><small>Jogos de estratégia</small></span></a>
+    <nav class="site-nav" aria-label="Navegação principal"><a href="index.html">Jogos</a><a href="index.html#mesa">Mesa</a><a href="index.html#rapidos">Rápidos</a><a href="index.html#cartas">Cartas</a><a href="mau-mau.html" aria-current="page">Mau-Mau</a></nav>
+    <a class="header-cta" href="index.html#catalogo">Todos os jogos <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main class="game-page">
+  <header class="game-header"><div><span class="game-kicker">Duelo de cartas</span><h1>Mau-Mau</h1><p>Joga uma carta da mesma cor ou do mesmo valor. Os 7 mandam comprar duas, o Ás inverte, o Valete pula e o V deixa-te escolher a cor.</p></div><span class="game-badge">Contra o computador</span></header>
+  <div class="game-layout">
+    <section class="play-panel" aria-label="Mau-Mau">
+      <div class="round-info"><p id="placar"></p><p id="rival"></p></div>
+      <div class="card-labels"><span>Computador</span><span id="contCpu"></span></div>
+      <div class="hand-row" id="maoCpu" aria-label="Cartas do computador"></div>
+      <div class="table-center" id="mesa">
+        <div class="deck-stack" id="monte" aria-hidden="true"></div>
+        <div id="virada"></div>
+        <div class="color-now">Cor da mesa<b id="corAtual"></b></div>
+        <div class="color-pick" id="escolheCor" hidden></div>
+      </div>
+      <div class="card-labels"><span>Tu</span><span id="contTu"></span></div>
+      <div class="hand-row mine" id="maoTu" aria-label="A tua mão"></div>
+      <p id="aviso" class="action-status" aria-live="polite"></p>
+      <div id="acoes" class="game-actions"></div>
+    </section>
+    <aside class="game-aside">
+      <span class="pill">Como se joga</span>
+      <h2>Regras do Mau-Mau</h2>
+      <ul class="rule-list"><li>Cada jogador começa com cinco cartas; joga-se uma carta da cor ou do valor da carta da mesa.</li><li>Sem carta, compras uma e a vez passa.</li><li>O 7 faz o adversário comprar duas e saltar a vez; se ele tiver outro 7, pode acumular.</li><li>O Ás inverte o sentido: com dois jogadores, o adversário perde a vez. O Valete pula a vez do adversário.</li><li>O V é coringa: escolhes a cor que fica na mesa.</li><li>Com uma só carta na mão, carrega em Mau! para avisar; se não avisares, compras duas.</li><li>Quem ficar sem cartas ganha a ronda.</li></ul>
+      <div class="aside-rule"></div>
+      <p>Versão simplificada do Mau-Mau para dois jogadores, com baralho de 52 cartas. Sem dinheiro nem apostas.</p>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer">DueloPix · Mau-Mau contra o computador. Sem dinheiro nem apostas.</footer>
+<script src="assets/games/mau-mau.js"></script>
+</body>
+</html>

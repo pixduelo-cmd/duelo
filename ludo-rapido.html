@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Ludo rápido contra o computador: dois peões, capturas, casas seguras e o lançamento exacto para chegar ao centro.">
+<title>DueloPix — Ludo rápido</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/games.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-bar">
+    <a class="brand" href="index.html" aria-label="DueloPix — página inicial"><span class="brand-mark" aria-hidden="true">DP</span><span class="brand-copy"><strong>DueloPix</strong><small>Jogos de estratégia</small></span></a>
+    <nav class="site-nav" aria-label="Navegação principal"><a href="index.html">Jogos</a><a href="index.html#mesa">Mesa</a><a href="index.html#rapidos">Rápidos</a><a href="index.html#cartas">Cartas</a><a href="ludo-rapido.html" aria-current="page">Ludo</a></nav>
+    <a class="header-cta" href="index.html#catalogo">Todos os jogos <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main class="game-page">
+  <header class="game-header"><div><span class="game-kicker">Duelo de mesa</span><h1>Ludo rápido</h1><p>Tira 6 para pôr um peão na pista. Corre pela volta, volta a apanhar adversários e entra no caminho de casa com o número exacto.</p></div><span class="game-badge">Contra o computador</span></header>
+  <div class="game-layout">
+    <section class="play-panel" aria-label="Ludo rápido">
+      <div class="round-info"><p id="placar"></p><p id="rival"></p></div>
+      <div class="legend"><span><i class="dot me"></i>Tu</span><span><i class="dot cpu"></i>Computador</span><span><i class="dot safe"></i>Casa segura</span></div>
+      <div class="ludo-wrap">
+        <div class="ludo-board"><svg id="ludo" viewBox="-0.5 -0.5 15 15" role="img" aria-label="Tabuleiro de ludo rápido"></svg></div>
+        <div class="ludo-side">
+          <div class="dado-box"><div class="dado" id="dado"></div><span id="dadoTxt" style="color:var(--muted);font-size:12px;font-weight:700;text-align:center">Lança o dado para começar</span></div>
+          <div class="pawn-picks" id="peoes" aria-label="Escolhe o peão"></div>
+        </div>
+      </div>
+      <p id="aviso" class="action-status" aria-live="polite"></p>
+      <div id="acoes" class="game-actions"></div>
+    </section>
+    <aside class="game-aside">
+      <span class="pill">Como se joga</span>
+      <h2>Regras do ludo rápido</h2>
+      <ul class="rule-list"><li>Cada jogador tem dois peões na base. Só sai da base com um 6, e um 6 dá direito a novo lançamento.</li><li>Ao cair numa casa com um peão adversário, ele volta para a base. As casas marcadas são seguras.</li><li>Para entrar no caminho de casa precisa do lançamento exacto.</li><li>Ganha quem levar os dois peões ao centro primeiro.</li></ul>
+      <div class="aside-rule"></div>
+      <p>Versão curta do ludo para dois jogadores. Sem dinheiro nem apostas.</p>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer">DueloPix · Ludo rápido contra o computador. Sem dinheiro nem apostas.</footer>
+<script src="assets/games/ludo-rapido.js"></script>
+</body>
+</html>

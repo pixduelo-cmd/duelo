@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Damas contra o computador no estilo brasileiro: capturas em cadeia, peões que viram dama e placar de partidas.">
+<title>DueloPix — Damas</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/games.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-bar">
+    <a class="brand" href="index.html" aria-label="DueloPix — página inicial"><span class="brand-mark" aria-hidden="true">DP</span><span class="brand-copy"><strong>DueloPix</strong><small>Jogos de estratégia</small></span></a>
+    <nav class="site-nav" aria-label="Navegação principal"><a href="index.html">Jogos</a><a href="index.html#mesa">Mesa</a><a href="index.html#rapidos">Rápidos</a><a href="index.html#cartas">Cartas</a><a href="damas.html" aria-current="page">Damas</a></nav>
+    <a class="header-cta" href="index.html#catalogo">Todos os jogos <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main class="game-page">
+  <header class="game-header"><div><span class="game-kicker">Duelo de mesa</span><h1>Damas</h1><p>Joga com as peças claras e tenta chegar à última linha. A captura é obrigatória: quando houver peça para comer, tens de comer.</p></div><span class="game-badge">Contra o computador</span></header>
+  <div class="game-layout">
+    <section class="play-panel" aria-label="Damas">
+      <div class="round-info"><p id="placar"></p><p id="rival"></p></div>
+      <div class="surface-caption"><span>Tabuleiro 8 × 8</span><span>Escolhe uma peça e depois a casa</span></div>
+      <p class="piece-count" id="pecas"></p>
+      <div class="checkers-wrap"><div id="tabuleiro" role="grid" aria-label="Tabuleiro de damas"></div></div>
+      <p id="aviso" class="action-status" aria-live="polite"></p>
+      <div id="acoes" class="game-actions"></div>
+    </section>
+    <aside class="game-aside">
+      <span class="pill">Como se joga</span>
+      <h2>Regras das damas</h2>
+      <ul class="rule-list"><li>Os peões andam uma casa na diagonal, para a frente.</li><li>A captura é obrigatória e pode continuar com a mesma peça enquanto houver peças para saltar.</li><li>Os peões capturam só para a frente; as damas capturam em qualquer diagonal, parando em qualquer casa livre atrás.</li><li>A dama anda uma casa em qualquer diagonal, para a frente ou para trás.</li><li>Quem chega à última linha promove a dama.</li><li>Perde quem ficar sem peças ou sem movimentos.</li></ul>
+      <div class="aside-rule"></div>
+      <p>Variante simplificada das damas brasileiras, sem a regra da maior captura. O placar guarda-se apenas nesta página.</p>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer">DueloPix · Damas contra o computador. Sem dinheiro nem apostas.</footer>
+<script src="assets/games/damas.js"></script>
+</body>
+</html>

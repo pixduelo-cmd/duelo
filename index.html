@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
-<meta name="description" content="DueloPix — dominó, xadrez e sinuca contra o computador. Escolhe a mesa e joga uma partida rápida.">
+<meta name="description" content="DueloPix — sinuca, xadrez, dominó, damas, ludo, penáltis, Mau-Mau e mais jogos clássicos contra o computador. Escolhe a mesa e joga uma partida rápida.">
 <meta name="theme-color" content="#f3f5f1">
 <title>DueloPix — A tua sala de jogos</title>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/games.css">
 </head>
 <body>
 <header class="site-header">
@@ -18,8 +19,9 @@
     </a>
     <nav class="site-nav" aria-label="Navegação principal">
       <a href="index.html" aria-current="page">Jogos</a>
-      <a href="duelopix-domino.html">Dominó</a>
-      <a href="duelopix-xadrez.html">Xadrez</a>
+      <a href="#mesa">Mesa</a>
+      <a href="#rapidos">Rápidos</a>
+      <a href="#cartas">Cartas</a>
       <a href="sinuca.html">Sinuca</a>
     </nav>
     <a class="header-cta" href="#catalogo">Escolher jogo <span aria-hidden="true">→</span></a>
@@ -31,13 +33,13 @@
     <div class="hero-copy">
       <span class="eyebrow">A sala de jogos DueloPix</span>
       <h1 id="hero-title">Boa estratégia.<br><span>Um duelo de cada vez.</span></h1>
-      <p>Escolhe a mesa, mede a jogada e desafia o computador. Jogos clássicos, partidas simples e uma experiência feita para te focares no jogo.</p>
+      <p>Onze jogos clássicos para desafiar o computador. Mesas de tabuleiro, duelo rápidos de reflexo e cartas: escolhe, mede a jogada e ganha a partida.</p>
       <div class="hero-actions">
         <a class="button-primary" href="#catalogo">Explorar jogos <span aria-hidden="true">↓</span></a>
         <a class="button-quiet" href="sinuca.html">Jogar sinuca <span aria-hidden="true">↗</span></a>
       </div>
       <div class="hero-facts" aria-label="Características">
-        <span>Contra o computador</span>
+        <span>11 jogos contra o computador</span>
         <span>Sem conta</span>
         <span>Sem apostas</span>
       </div>
@@ -52,63 +54,135 @@
     </div>
   </section>
 
-  <section class="catalogue" id="catalogo" aria-labelledby="catalog-title">
+  <span id="catalogo"></span>
+
+  <section class="catalogue" id="mesa" aria-labelledby="mesa-title">
     <div class="section-heading">
-      <div><span class="section-eyebrow">Escolhe a tua mesa</span><h2 id="catalog-title">Três formas de jogar.</h2></div>
-      <p>Entra numa partida quando te apetecer. Cada jogo corre directamente no navegador.</p>
+      <div><span class="section-eyebrow">Mesa clássica</span><h2 id="mesa-title">Tabuleiro, táctica e pontaria.</h2></div>
+      <p>Jogos de mesa com regras tradicionais simplificadas e o computador como adversário.</p>
     </div>
     <div class="game-grid">
-      <a class="game-card" href="duelopix-domino.html">
+      <a class="game-card" href="sinuca.html">
         <div class="card-top">
-          <span class="game-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32"><rect x="7" y="3.5" width="18" height="25" rx="4"/><path d="M8 16h16"/><circle cx="12" cy="10" r="1.2" fill="currentColor"/><circle cx="20" cy="22" r="1.2" fill="currentColor"/><circle cx="16" cy="19" r="1.2" fill="currentColor"/></svg>
-          </span><span class="game-tag">Disponível</span>
+          <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="11" cy="20" r="7"/><circle cx="22" cy="12" r="7"/><path d="M4.7 19.6h12.6M17.5 11.7h9"/><path d="m4 5 24 22"/></svg></span>
+          <span class="game-tag">Destaque</span>
         </div>
-        <h3>Dominó</h3>
-        <p>Encontra as combinações certas, gere a tua mão e tenta chegar primeiro aos 50 pontos.</p>
+        <h3>Sinuca</h3>
+        <p>Bolas a rolar, direcção fixa na tacada e grupos lisas e listradas na versão simplificada de 8-ball.</p>
         <div class="card-bottom"><span>Jogar contra o computador</span><span class="card-arrow" aria-hidden="true">↗</span></div>
       </a>
       <a class="game-card" href="duelopix-xadrez.html">
         <div class="card-top">
-          <span class="game-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32"><path d="M10 27h13M12 23h10l-1.2-5.7a5.2 5.2 0 0 0-3.2-3.8l2.7-4.2-3.1-4-2.4 4.2-3.9-.7.5 4.5 3 1.9-1.4 3.7zM11 23v4m11-4v4"/><circle cx="18.5" cy="8" r=".9" fill="currentColor"/></svg>
-          </span><span class="game-tag">Disponível</span>
+          <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M10 27h13M12 23h10l-1.2-5.7a5.2 5.2 0 0 0-3.2-3.8l2.7-4.2-3.1-4-2.4 4.2-3.9-.7.5 4.5 3 1.9-1.4 3.7zM11 23v4m11-4v4"/><circle cx="18.5" cy="8" r=".9" fill="currentColor"/></svg></span>
+          <span class="game-tag">Estratégia</span>
         </div>
         <h3>Xadrez</h3>
         <p>Joga com as brancas, planeia alguns lances à frente e desafia a resposta do computador.</p>
         <div class="card-bottom"><span>Jogar contra o computador</span><span class="card-arrow" aria-hidden="true">↗</span></div>
       </a>
-      <a class="game-card" href="sinuca.html">
+      <a class="game-card" href="duelopix-domino.html">
         <div class="card-top">
-          <span class="game-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32"><circle cx="11" cy="20" r="7"/><circle cx="22" cy="12" r="7"/><path d="M4.7 19.6h12.6M17.5 11.7h9"/><path d="m4 5 24 22"/></svg>
-          </span><span class="game-tag">Disponível</span>
+          <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="7" y="3.5" width="18" height="25" rx="4"/><path d="M8 16h16"/><circle cx="12" cy="10" r="1.2" fill="currentColor"/><circle cx="20" cy="22" r="1.2" fill="currentColor"/><circle cx="16" cy="19" r="1.2" fill="currentColor"/></svg></span>
+          <span class="game-tag">Clássico</span>
         </div>
-        <h3>Sinuca</h3>
-        <p>Controla a força por arrasto, escolhe o teu grupo e joga a versão simplificada de 8-ball.</p>
+        <h3>Dominó</h3>
+        <p>Encontra as combinações certas, gere a tua mão e tenta chegar primeiro aos 50 pontos.</p>
+        <div class="card-bottom"><span>Jogar contra o computador</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+      </a>
+      <a class="game-card" href="damas.html">
+        <div class="card-top">
+          <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="5.5"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/><path d="M16 5v4M16 23v4M5 16h4M23 16h4"/></svg></span>
+          <span class="game-tag">Capturas</span>
+        </div>
+        <h3>Damas</h3>
+        <p>Captura obrigatória, cadeias de saltos e peões que chegam à última linha viram dama.</p>
+        <div class="card-bottom"><span>Jogar contra o computador</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+      </a>
+      <a class="game-card" href="ludo-rapido.html">
+        <div class="card-top">
+          <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="5"/><circle cx="11.5" cy="11.5" r="1.5" fill="currentColor"/><circle cx="20.5" cy="11.5" r="1.5" fill="currentColor"/><circle cx="16" cy="16" r="1.5" fill="currentColor"/><circle cx="11.5" cy="20.5" r="1.5" fill="currentColor"/><circle cx="20.5" cy="20.5" r="1.5" fill="currentColor"/></svg></span>
+          <span class="game-tag">Corrida</span>
+        </div>
+        <h3>Ludo rápido</h3>
+        <p>Dois peões, um dado e casas seguras. Tira 6 para sair e leva os peões ao centro.</p>
+        <div class="card-bottom"><span>Jogar contra o computador</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+      </a>
+      <a class="game-card" href="futebol-de-botao.html">
+        <div class="card-top">
+          <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="11" cy="21" r="7"/><path d="M4 21h14M8 15.6a7 7 0 0 0 0 10.8M14 15.6a7 7 0 0 1 0 10.8"/><circle cx="23" cy="10" r="5"/><path d="m21.5 8.5 3 3m-3 0 3-3"/></svg></span>
+          <span class="game-tag">Pontaria</span>
+        </div>
+        <h3>Futebol de botão</h3>
+        <p>Três botões por lado. Puxa para trás para medir a força e marca três golos antes do computador.</p>
         <div class="card-bottom"><span>Jogar contra o computador</span><span class="card-arrow" aria-hidden="true">↗</span></div>
       </a>
     </div>
   </section>
 
-  <section class="up-next" aria-labelledby="next-title">
-    <div class="up-next-head">
-      <div><span class="section-eyebrow">Ideias para as próximas mesas</span><h2 id="next-title">Que jogo gostarias de ver?</h2></div>
-      <p>Sugestões — ainda não disponíveis para jogar.</p>
+  <section class="catalogue" id="rapidos" aria-labelledby="rapidos-title">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">Duelos rápidos</span><h2 id="rapidos-title">Partidas de poucos minutos.</h2></div>
+      <p>Para jogar entre duas coisas: contagem, timing e mira.</p>
     </div>
-    <div class="coming-grid">
-      <article class="coming-card"><span class="coming-mark" aria-hidden="true">×</span><div><strong>Jogo do galo</strong><small>Também chamado jogo da velha</small></div><span class="coming-label">Sugestão</span></article>
-      <article class="coming-card"><span class="coming-mark" aria-hidden="true">D</span><div><strong>Damas</strong><small>Capturas e estratégia</small></div><span class="coming-label">Sugestão</span></article>
-      <article class="coming-card"><span class="coming-mark" aria-hidden="true">P</span><div><strong>Penáltis</strong><small>Bate e defende contra o computador</small></div><span class="coming-label">Sugestão</span></article>
-      <article class="coming-card"><span class="coming-mark" aria-hidden="true">F</span><div><strong>Futebol de botão</strong><small>Tática e pontaria em miniatura</small></div><span class="coming-label">Sugestão</span></article>
-      <article class="coming-card"><span class="coming-mark" aria-hidden="true">VS</span><div><strong>Duelo de facas</strong><small>Desafio arcade de reflexos, estilizado</small></div><span class="coming-label">Sugestão</span></article>
-      <article class="coming-card"><span class="coming-mark" aria-hidden="true">L</span><div><strong>Ludo rápido</strong><small>Corrida curta com regras simples</small></div><span class="coming-label">Sugestão</span></article>
-      <article class="coming-card"><span class="coming-mark" aria-hidden="true">P/T</span><div><strong>Pedra, papel e tesoura</strong><small>Um clássico contra o computador</small></div><span class="coming-label">Sugestão</span></article>
-      <article class="coming-card"><span class="coming-mark" aria-hidden="true">M</span><div><strong>Mau-Mau</strong><small>Cartas e partidas rápidas</small></div><span class="coming-label">Sugestão</span></article>
+    <div class="game-grid">
+      <a class="game-card" href="jogo-do-galo.html">
+        <div class="card-top">
+          <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 5h22v22H5zM12.3 5v22M19.7 5v22M5 12.3h22M5 19.7h22"/><path d="m7 7 4 4m0-4-4 4"/><circle cx="16" cy="16" r="2.4"/></svg></span>
+          <span class="game-tag">Três em linha</span>
+        </div>
+        <h3>Jogo do galo</h3>
+        <p>X ou O: três em linha contra um computador que procura a melhor jogada.</p>
+        <div class="card-bottom"><span>Jogar contra o computador</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+      </a>
+      <a class="game-card" href="penaltis.html">
+        <div class="card-top">
+          <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 6v20M28 6v20M4 6h24M4 6v5M28 6v5M4 26v-5M28 26v-5"/><circle cx="16" cy="21" r="3.5"/><path d="m15 19.5 2 1m-1.4 1.2.2 1.8"/></svg></span>
+          <span class="game-tag">Penáltis</span>
+        </div>
+        <h3>Penáltis</h3>
+        <p>Nove zonas na baliza: bate cinco, defende cinco e decide no desempate súbito.</p>
+        <div class="card-bottom"><span>Jogar contra o computador</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+      </a>
+      <a class="game-card" href="duelo-de-facas.html">
+        <div class="card-top">
+          <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="18" r="10"/><circle cx="16" cy="18" r="5"/><circle cx="16" cy="18" r="1.3" fill="currentColor"/><path d="M16 8V2M13 2h6"/></svg></span>
+          <span class="game-tag">Arcade</span>
+        </div>
+        <h3>Duelo de facas</h3>
+        <p>Desafio de timing num tronco giratório. Bater noutra faca dá o ponto ao adversário.</p>
+        <div class="card-bottom"><span>Jogar contra o computador</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+      </a>
     </div>
   </section>
 
-  <div class="home-note"><span class="note-mark" aria-hidden="true">i</span><span>Os jogos actuais correm localmente no navegador e não guardam dados pessoais. Esta versão ainda não tem contas, partidas online ou ranking. Sem dinheiro ou apostas.</span></div>
+  <section class="catalogue" id="cartas" aria-labelledby="cartas-title">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">Cartas e mãos</span><h2 id="cartas-title">Leitura do adversário.</h2></div>
+      <p>Jogos de escolha rápida e um jogo de cartas com manha.</p>
+    </div>
+    <div class="game-grid">
+      <a class="game-card" href="pedra-papel-tesoura.html">
+        <div class="card-top">
+          <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="10" cy="22" r="6"/><rect x="16" y="6" width="11" height="15" rx="1.5"/><path d="m16 9 3 3m5-3-3 3"/></svg></span>
+          <span class="game-tag">Melhor de cinco</span>
+        </div>
+        <h3>Pedra, papel e tesoura</h3>
+        <p>Contagem, revelação animada e um computador que estuda os teus padrões para prever a jogada.</p>
+        <div class="card-bottom"><span>Jogar contra o computador</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+      </a>
+      <a class="game-card" href="mau-mau.html">
+        <div class="card-top">
+          <span class="game-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="9" y="4" width="15" height="21" rx="2.5" transform="rotate(-8 16 14)"/><rect x="8" y="7" width="15" height="21" rx="2.5" fill="#fff"/><path d="m15.5 12 1.5 3.2 1.5-3.2 1.5 5.5h-6z"/><path d="M15.5 21.5h3"/></svg></span>
+          <span class="game-tag">52 cartas</span>
+        </div>
+        <h3>Mau-Mau</h3>
+        <p>7 mandam comprar duas, Ás inverte, Valete pula e o V escolhe a cor. Diz Mau! com uma carta.</p>
+        <div class="card-bottom"><span>Jogar contra o computador</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+      </a>
+    </div>
+  </section>
+
+  <div class="home-note"><span class="note-mark" aria-hidden="true">i</span><span>Os jogos correm localmente no navegador e não guardam dados pessoais. Esta versão ainda não tem contas, partidas online ou ranking. Sem dinheiro ou apostas.</span></div>
 </main>
 <footer class="site-footer">DueloPix · Jogos clássicos, sem complicações.</footer>
 </body>
