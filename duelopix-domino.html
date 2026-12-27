@@ -121,5 +121,26 @@ function tela(msg){
 window.DP_GAME={setSide(side){},getState(){return {eu,bot,monte,mesa,vez,passes,fim,escolha,pontos};},setState(st,from){const swap=from&&window.DP_SIDE&&from!==window.DP_SIDE;eu=st.eu||eu;bot=st.bot||bot;if(swap)[eu,bot]=[bot,eu];monte=st.monte||[];mesa=st.mesa||[];vez=st.vez??0;if(swap)vez=vez?0:1;passes=st.passes||0;fim=!!st.fim;escolha=null;pontos=st.pontos||pontos;if(swap)pontos=[pontos[1],pontos[0]];tela(fim?'Partida terminada.':(vez?'Vez do adversário.':'É a tua vez.'));}};
 nova();
 </script>
-</body>
+<script>(()=>{'use strict';
+const WORKER='https://duelopix-multiplayer.duelopix.workers.dev',main=document.querySelector('.play-panel');if(!main||!window.DP_GAME)return;
+window.DP_ONLINE=false;window.DP_READY=false;window.DP_SIDE='p1';let ws=null,room='',ended=false,lastHash='',applying=false;
+const box=document.createElement('div');box.className='online-room';box.innerHTML='<div><strong>Jogar com amigo · 1 vs 1</strong><p id="dpOnlineStatus">Cria uma sala ou entra com um código.</p></div><div class="online-actions"><button id="dpCreate" type="button">Criar sala</button><input id="dpCode" maxlength="6" placeholder="CÓDIGO"><button id="dpJoin" type="button">Entrar</button></div>';main.insertBefore(box,main.firstChild);
+const status=box.querySelector('#dpOnlineStatus'),code=box.querySelector('#dpCode');const say=t=>status.textContent=t;
+function hash(v){try{return JSON.stringify(v)}catch{return ''}}
+function send(){if(!ws||ws.readyState!==1||!window.DP_READY||!window.DP_GAME.getState)return;const state=window.DP_GAME.getState();lastHash=hash(state);ws.send(JSON.stringify({type:'state',from:window.DP_SIDE,state}))}
+function setup(id,create){
+ if(ws)return;room=id;code.value=id;say(create?'Sala criada. Aguardando o adversário…':'A entrar na sala…');
+ ws=new WebSocket(WORKER.replace('https:','wss:')+'/room/'+encodeURIComponent(id)+'?mode='+(create?'create':'join'));
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+  if(m.type==='welcome'||m.type==='ready'){window.DP_SIDE=m.role==='player'?'p1':'p2';window.DP_ONLINE=true;window.DP_READY=(m.players||2)>=2;window.DP_GAME.setSide?.(window.DP_SIDE);say(window.DP_READY?'1 vs 1 online · ligação ativa.':'Sala criada · aguardando o adversário…');lastHash=hash(window.DP_GAME.getState?.());if(window.DP_READY&&window.DP_SIDE==='p1')setTimeout(send,180);return}
+  if(m.type==='state'&&m.state){applying=true;try{window.DP_GAME.setState(m.state,m.from)}finally{lastHash=hash(window.DP_GAME.getState?.());applying=false}return}
+  if(m.type==='opponent_left'&&!ended){ended=true;say('Vitória por abandono. O adversário saiu da sala.');}
+ };
+ ws.onerror=()=>say('Erro na ligação. Tenta novamente.');ws.onclose=()=>{if(!ended)say('Ligação terminada.');};
+}
+box.querySelector('#dpCreate').onclick=async()=>{const id=Math.random().toString(36).slice(2,8).toUpperCase();try{const r=await fetch(WORKER+'/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});if(!r.ok)throw 0;setup(id,true)}catch{say('Não foi possível criar a sala.')}};
+box.querySelector('#dpJoin').onclick=()=>{const id=code.value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(id))return say('Código inválido.');setup(id,false)};
+setInterval(()=>{if(!window.DP_ONLINE||!window.DP_READY||applying||!window.DP_GAME.getState)return;const h=hash(window.DP_GAME.getState());if(h!==lastHash)send()},80);
+window.addEventListener('pagehide',()=>{if(ws?.readyState===1){try{ws.send(JSON.stringify({type:'leave'}))}catch{}ws.close()}});
+})();</script></body>
 </html>
