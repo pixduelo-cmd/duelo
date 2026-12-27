@@ -119,11 +119,10 @@ function pointerMove(e){if(current!==localPlayer||moving||gameOver)return;const 
   aim=p;draw();}
 function pointerDown(e){if(current!==localPlayer||moving||gameOver)return;const p=posFromEvent(e);if(placementMode){placeCueAt(p.x,p.y);draw();return;}
   const c=cue();if(!c)return;
-  const clickDist=Math.hypot(p.x-c.x,p.y-c.y);if(clickDist>R*3){aim=p;draw();return;}
-  const ax=aim.x-c.x,ay=aim.y-c.y,alen=Math.hypot(ax,ay)||1;
-  dragShot={start:{x:c.x,y:c.y},current:p,pointerId:e.pointerId,moved:false,dir:{x:ax/alen,y:ay/alen},power:0};
+  const ax=p.x-c.x,ay=p.y-c.y,alen=Math.hypot(ax,ay)||1;
+  dragShot={start:{x:p.x,y:p.y},current:p,pointerId:e.pointerId,moved:false,dir:{x:ax/alen,y:ay/alen},power:0};
   canvas.setPointerCapture(e.pointerId);
-  status.textContent='Segura e puxa a partir da bola branca. Puxa no sentido contrário ao da tacada para aumentar a força.';draw();}
+  status.textContent='Segura em qualquer ponto e puxa no sentido contrário à tacada para medir a força.';draw();}
 function pointerUp(e){if(!dragShot||dragShot.pointerId!==e.pointerId)return;const d=dragShot;dragShot=null;
   const pull=pullVector(d),len=Math.hypot(pull.x,pull.y);
   if(d.dir&&d.moved&&len>8&&current==='player'&&!moving&&!gameOver){const c=cue();if(c){const power=Math.max(.2,Math.min(d.power||len/MAX_PULL,1));strike(c,d.dir.x,d.dir.y,3+power*9);}}
