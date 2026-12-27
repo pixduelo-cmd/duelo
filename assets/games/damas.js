@@ -8,7 +8,7 @@
   const acoes = document.getElementById('acoes');
   let HUMAN = window.DP_SIDE || 'w', CPU = HUMAN === 'w' ? 'b' : 'w';
   const DIR4 = [[-1,-1],[-1,1],[1,-1],[1,1]];
-  let bd, sel = -1, legal = [], over = false, busy = false, chainFrom = -1, last = -1, turn = 'w';
+  let bd, sel = -1, legal = [], over = false, busy = false, chainFrom = -1, last = -1, turn = 'w', moveId = 0;
   let score = { w: 0, b: 0 };
   const sq = i => ({ r: i >> 3, c: i & 7 });
   const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
@@ -188,13 +188,17 @@
           legal = rest.map(m => ({ steps: m.steps.slice(1), caps: m.caps - 1 }));
           sel = i;
           aviso.textContent = 'Captura em cadeia: continua com a mesma peça.';
+          moveId++;
           render();
+          window.DP_ON_STATE?.();
           return;
         }
       }
       sel = -1; legal = [];
       turn = CPU;
+      moveId++;
       render();
+      window.DP_ON_STATE?.();
       if (checkEnd()) return;
       legal = allMoves(bd, HUMAN);
       const promoted = (p.k === 'w' && (i >> 3) === 0) && !p.q;
@@ -217,7 +221,7 @@
   window.DP_RESET = () => reset();
   function reset() {
     if (window.DP_SIDE) { HUMAN = window.DP_SIDE; CPU = HUMAN === 'w' ? 'b' : 'w'; }
-    initBoard(); sel = -1; legal = allMoves(bd, HUMAN); over = false; busy = false; chainFrom = -1; last = -1; turn = 'w';
+    initBoard(); sel = -1; legal = allMoves(bd, HUMAN); over = false; busy = false; chainFrom = -1; last = -1; turn = 'w'; moveId = 0;
     aviso.textContent = 'Escolhe uma peça clara. A captura é obrigatória.';
     const btn = acoes.querySelector('#nova'); if (btn) btn.textContent = 'Recomeçar partida';
     render();
@@ -235,8 +239,8 @@
   acoes.append(nova);
   window.DP_GAME={
     setSide(side){HUMAN=side==='b'?'b':'w';CPU=HUMAN==='w'?'b':'w';},
-    getState(){return {bd,turn,over,score,last};},
-    setState(st){bd=st.bd||bd;turn=st.turn||'w';over=!!st.over;score=st.score||score;last=st.last??last;sel=-1;legal=turn===HUMAN?allMoves(bd,HUMAN):[];busy=false;render();}
+    getState(){return {bd,turn,over,score,last,moveId};},
+    setState(st){if(!st||Number(st.moveId||0)<moveId)return;bd=st.bd||bd;turn=st.turn||'w';over=!!st.over;score=st.score||score;last=st.last??last;moveId=Number(st.moveId)||0;sel=-1;legal=turn===HUMAN?allMoves(bd,HUMAN):[];busy=false;render();}
   };
   reset();
 })();
