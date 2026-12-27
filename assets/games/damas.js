@@ -6,7 +6,7 @@
   const pecas = document.getElementById('pecas');
   const aviso = document.getElementById('aviso');
   const acoes = document.getElementById('acoes');
-  const HUMAN = 'w', CPU = 'b';
+  const HUMAN = window.DP_SIDE || 'w', CPU = HUMAN === 'w' ? 'b' : 'w';
   const DIR4 = [[-1,-1],[-1,1],[1,-1],[1,1]];
   let bd, sel = -1, legal = [], over = false, busy = false, chainFrom = -1, last = -1;
   let score = { w: 0, b: 0 };
@@ -197,7 +197,7 @@
       legal = allMoves(bd, HUMAN);
       const promoted = (p.k === 'w' && (i >> 3) === 0) && !p.q;
       aviso.textContent = promoted ? 'Promoveste a dama!' : (legal[0] && legal[0].caps > 0 ? 'Há captura obrigatória: tens de comer.' : 'Boa jogada. Vez do computador…');
-      cpuTurn();
+      if (!window.DP_ONLINE) cpuTurn();
       return;
     }
     const p = bd[i];
@@ -212,6 +212,7 @@
       aviso.textContent = 'Essa é uma peça do computador.';
     }
   }
+  window.DP_RESET = () => reset();
   function reset() {
     initBoard(); sel = -1; legal = allMoves(bd, HUMAN); over = false; busy = false; chainFrom = -1; last = -1;
     aviso.textContent = 'Escolhe uma peça clara. A captura é obrigatória.';
