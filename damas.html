@@ -46,6 +46,7 @@ const box=document.createElement('div');box.className='online-room';box.innerHTM
 const status=box.querySelector('#dpOnlineStatus'),code=box.querySelector('#dpCode');const say=t=>status.textContent=t;
 function hash(v){try{return JSON.stringify(v)}catch{return ''}}
 function send(){if(!ws||ws.readyState!==1||!window.DP_READY||!window.DP_GAME.getState)return;const state=window.DP_GAME.getState();lastHash=hash(state);ws.send(JSON.stringify({type:'state',from:window.DP_SIDE,state}))}
+window.DP_ON_STATE=()=>{if(window.DP_ONLINE&&window.DP_READY&&!applying)send()};
 function setup(id,create){
  if(ws)return;room=id;code.value=id;say(create?'Sala criada. Aguardando o adversário…':'A entrar na sala…');
  ws=new WebSocket(WORKER.replace('https:','wss:')+'/room/'+encodeURIComponent(id)+'?mode='+(create?'create':'join'));
@@ -58,7 +59,7 @@ function setup(id,create){
 }
 box.querySelector('#dpCreate').onclick=async()=>{const id=Math.random().toString(36).slice(2,8).toUpperCase();try{const r=await fetch(WORKER+'/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});if(!r.ok)throw 0;setup(id,true)}catch{say('Não foi possível criar a sala.')}};
 box.querySelector('#dpJoin').onclick=()=>{const id=code.value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(id))return say('Código inválido.');setup(id,false)};
-setInterval(()=>{if(!window.DP_ONLINE||!window.DP_READY||applying||!window.DP_GAME.getState)return;const h=hash(window.DP_GAME.getState());if(h!==lastHash)send()},80);
+setInterval(()=>{if(!window.DP_ONLINE||!window.DP_READY||applying||!window.DP_GAME.getState)return;const h=hash(window.DP_GAME.getState());if(h!==lastHash)send()},33);
 window.addEventListener('pagehide',()=>{if(ws?.readyState===1){try{ws.send(JSON.stringify({type:'leave'}))}catch{}ws.close()}});
 })();</script></body>
 </html>
