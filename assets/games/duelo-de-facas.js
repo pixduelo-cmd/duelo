@@ -71,6 +71,7 @@
   }
   let cpuIntent = null;
   function scheduleCpu() {
+    if (window.DP_ONLINE) return;
     clearTimeout(cpuTimer);
     cpuIntent = null;
     cpuTimer = setTimeout(() => {
@@ -89,7 +90,7 @@
     if (t - last < 16) { requestAnimationFrame(frame); return; }
     last = t;
     rot += vel;
-    cpuThink();
+    if (!window.DP_ONLINE) cpuThink();
     if (flying) { flying.t++; if (flying.t >= 7) land(); }
     falling = falling.filter(f => { f.t++; f.phi += 0.09; return f.t < 50 && CX + Math.cos(f.phi) * 200 < W + 40 && CX + Math.cos(f.phi) * 200 > -40; });
     if (shake > 0) shake *= 0.85;
@@ -159,7 +160,7 @@
   window.DP_GAME={
     setSide(side){if(side==='cpu'){turn='cpu';clearTimeout(cpuTimer);cpuIntent=null;}},
     getState(){return {rot,vel,stuck,flying,falling,turn,busy,score,streak,over,shake};},
-    setState(st){rot=st.rot||0;vel=st.vel||.018;stuck=st.stuck||[];flying=st.flying||null;falling=st.falling||[];turn=st.turn||'me';busy=!!st.busy;score=st.score||score;streak=st.streak||0;over=!!st.over;shake=st.shake||0;update();}
+    setState(st,from){const swap=from&&window.DP_SIDE&&from!==window.DP_SIDE;rot=st.rot||0;vel=st.vel||.018;stuck=st.stuck||[];flying=st.flying||null;falling=st.falling||[];turn=st.turn||'me';if(swap)turn=turn==='me'?'cpu':'me';busy=!!st.busy;score=st.score||score;if(swap)score={me:score.cpu,cpu:score.me};streak=st.streak||0;over=!!st.over;shake=st.shake||0;update();}
   };
   requestAnimationFrame(frame);
 })();
