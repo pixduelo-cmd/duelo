@@ -182,67 +182,93 @@ function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,
 function drawTable(){
   ctx.clearRect(0,0,W,H);
   ctx.save();
-  // Estrutura inspirada na geometria clássica de uma mesa de pool:
-  // moldura de madeira larga, pano rebaixado, almofadas segmentadas e seis bolsas.
+
+  // Novo modelo: mesa de bilhar clássica de torneio, com caixilho de madeira,
+  // trilhos largos, borracha verde contínua e seis bolsas embutidas.
   const wood=ctx.createLinearGradient(0,0,0,H);
-  wood.addColorStop(0,'#9a6840'); wood.addColorStop(.28,'#744827'); wood.addColorStop(.7,'#55321d'); wood.addColorStop(1,'#351d10');
-  roundRect(ctx,18,18,964,524,26); ctx.fillStyle=wood; ctx.fill();
-  ctx.strokeStyle='rgba(255,224,185,.28)'; ctx.lineWidth=2; ctx.stroke();
+  wood.addColorStop(0,'#b87943'); wood.addColorStop(.18,'#8a542e');
+  wood.addColorStop(.5,'#603719'); wood.addColorStop(.82,'#7b4725'); wood.addColorStop(1,'#3d2414');
+  roundRect(ctx,14,14,972,532,30); ctx.fillStyle=wood; ctx.fill();
+  ctx.strokeStyle='rgba(255,225,180,.34)'; ctx.lineWidth=2; ctx.stroke();
 
-  // Rebaixo interno e pano.
-  roundRect(ctx,43,43,914,474,21); ctx.fillStyle='rgba(20,9,3,.42)'; ctx.fill();
-  const cloth=ctx.createRadialGradient(500,280,90,500,280,610);
-  cloth.addColorStop(0,'#1d9462'); cloth.addColorStop(.55,'#11764f'); cloth.addColorStop(1,'#08472f');
-  ctx.fillStyle=cloth; ctx.fillRect(55,55,890,450);
+  // Painel interior do móvel.
+  roundRect(ctx,29,29,942,502,24); ctx.fillStyle='rgba(38,18,8,.5)'; ctx.fill();
+  roundRect(ctx,39,39,922,482,21); ctx.fillStyle='#4c2b18'; ctx.fill();
 
-  // Almofadas verdes segmentadas: as interrupções criam a abertura real das seis bolsas.
-  function cushion(x1,y1,x2,y2,nx,ny){
-    const thick=17,cut=9,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
-    ctx.beginPath();
-    ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
-    ctx.lineTo(x2+nx*thick-ux*cut,y2+ny*thick-uy*cut);
-    ctx.lineTo(x1+nx*thick+ux*cut,y1+ny*thick+uy*cut); ctx.closePath();
-    const g=ctx.createLinearGradient(x1,y1,x1+nx*thick,y1+ny*thick);
-    g.addColorStop(0,'#15916a'); g.addColorStop(.5,'#0e6b48'); g.addColorStop(1,'#084b31');
-    ctx.fillStyle=g; ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,.13)'; ctx.lineWidth=1.5; ctx.stroke();
+  // Pano rebaixado.
+  const cloth=ctx.createRadialGradient(500,280,100,500,280,650);
+  cloth.addColorStop(0,'#279b6a'); cloth.addColorStop(.5,'#11764e'); cloth.addColorStop(1,'#073d29');
+  roundRect(ctx,66,66,868,428,12); ctx.fillStyle=cloth; ctx.fill();
+
+  // Trilhos de borracha, interrompidos naturalmente nas bolsas.
+  function rail(x,y,w,h){
+    const g=ctx.createLinearGradient(x,y,x+w,y+h);
+    g.addColorStop(0,'#17845b'); g.addColorStop(.45,'#0d6947'); g.addColorStop(1,'#06442e');
+    roundRect(ctx,x,y,w,h,7); ctx.fillStyle=g; ctx.fill();
+    ctx.strokeStyle='rgba(235,255,240,.16)'; ctx.lineWidth=1.2; ctx.stroke();
   }
-  cushion(55+31,55,500-31,55,0,-1); cushion(500+31,55,945-31,55,0,-1);
-  cushion(55+31,505,500-31,505,0,1); cushion(500+31,505,945-31,505,0,1);
-  cushion(55,55+31,55,505-31,-1,0); cushion(945,55+31,945,505-31,1,0);
+  rail(66,48,376,18); rail(558,48,376,18);
+  rail(66,494,376,18); rail(558,494,376,18);
+  rail(48,66,18,174); rail(48,320,18,174);
+  rail(934,66,18,174); rail(934,320,18,174);
 
-  // Sombra interna do pano, dando sensação de mesa encaixada na moldura.
-  const shTop=ctx.createLinearGradient(0,55,0,82); shTop.addColorStop(0,'rgba(0,0,0,.34)'); shTop.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=shTop; ctx.fillRect(55,55,890,27);
-  const shBottom=ctx.createLinearGradient(0,505,0,478); shBottom.addColorStop(0,'rgba(0,0,0,.34)'); shBottom.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=shBottom; ctx.fillRect(55,478,890,27);
-  const shLeft=ctx.createLinearGradient(55,0,82,0); shLeft.addColorStop(0,'rgba(0,0,0,.28)'); shLeft.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=shLeft; ctx.fillRect(55,55,27,450);
-  const shRight=ctx.createLinearGradient(945,0,918,0); shRight.addColorStop(0,'rgba(0,0,0,.28)'); shRight.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=shRight; ctx.fillRect(918,55,27,450);
-
-  // Bolsas: boca larga/ovalada encaixada na interrupção da almofada, não um círculo solto sobre o pano.
-  for(const p of pockets){
-    const corner=(p.x<100||p.x>900) && (p.y<100||p.y>460);
-    const rx=corner?29:25, ry=corner?25:21;
-    ctx.save();
-    ctx.translate(p.x,p.y);
-    if(p.x<100&&p.y<100)ctx.rotate(-Math.PI/4);
-    else if(p.x>900&&p.y<100)ctx.rotate(Math.PI/4);
-    else if(p.x<100&&p.y>460)ctx.rotate(Math.PI/4);
-    else if(p.x>900&&p.y>460)ctx.rotate(-Math.PI/4);
-    ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=10; ctx.shadowOffsetY=3;
-    ctx.beginPath(); ctx.ellipse(0,0,rx+5,ry+5,0,0,Math.PI*2); ctx.fillStyle='rgba(22,10,4,.65)'; ctx.fill();
+  // Couro/metal das seis bolsas, encaixado entre os trilhos.
+  const bags=[
+    {x:57,y:57,rot:-Math.PI/4,rx:31,ry:24},
+    {x:500,y:55,rot:0,rx:27,ry:21},
+    {x:943,y:57,rot:Math.PI/4,rx:31,ry:24},
+    {x:57,y:503,rot:Math.PI/4,rx:31,ry:24},
+    {x:500,y:505,rot:0,rx:27,ry:21},
+    {x:943,y:503,rot:-Math.PI/4,rx:31,ry:24}
+  ];
+  for(const p of bags){
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+    ctx.shadowColor='rgba(0,0,0,.65)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
+    ctx.beginPath(); ctx.ellipse(0,0,p.rx+5,p.ry+5,0,0,Math.PI*2);
+    ctx.fillStyle='#21120a'; ctx.fill();
     ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-    const pg=ctx.createRadialGradient(-5,-5,2,0,0,rx);
-    pg.addColorStop(0,'#000'); pg.addColorStop(.72,'#030506'); pg.addColorStop(1,'#171b1c');
-    ctx.beginPath(); ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2); ctx.fillStyle=pg; ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,.11)'; ctx.lineWidth=1.4; ctx.stroke();
+    const bg=ctx.createRadialGradient(-5,-5,1,0,0,p.rx);
+    bg.addColorStop(0,'#101214'); bg.addColorStop(.72,'#020303'); bg.addColorStop(1,'#25282a');
+    ctx.beginPath(); ctx.ellipse(0,0,p.rx,p.ry,0,0,Math.PI*2); ctx.fillStyle=bg; ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.13)'; ctx.lineWidth=1.3; ctx.stroke();
     ctx.restore();
   }
-  // Pequenos pontos de referência e linha de saída.
-  ctx.globalAlpha=.22; ctx.strokeStyle='#f4d58f'; ctx.setLineDash([5,8]); ctx.lineWidth=1;
-  ctx.beginPath(); ctx.moveTo(270,84); ctx.lineTo(270,476); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
+
+  // Almofada visível junto à abertura das bolsas.
+  ctx.strokeStyle='rgba(230,255,240,.14)'; ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(82,82); ctx.lineTo(408,82);
+  ctx.moveTo(592,82); ctx.lineTo(918,82);
+  ctx.moveTo(82,478); ctx.lineTo(408,478);
+  ctx.moveTo(592,478); ctx.lineTo(918,478);
+  ctx.moveTo(82,82); ctx.lineTo(82,220);
+  ctx.moveTo(82,340); ctx.lineTo(82,478);
+  ctx.moveTo(918,82); ctx.lineTo(918,220);
+  ctx.moveTo(918,340); ctx.lineTo(918,478);
+  ctx.stroke();
+
+  // Diamantes de mira no trilho.
+  ctx.fillStyle='rgba(240,220,165,.55)';
+  const diamonds=[
+    [150,57],[230,57],[310,57],[390,57],[610,57],[690,57],[770,57],[850,57],
+    [150,503],[230,503],[310,503],[390,503],[610,503],[690,503],[770,503],[850,503],
+    [57,140],[57,200],[57,360],[57,420],[943,140],[943,200],[943,360],[943,420]
+  ];
+  for(const [x,y] of diamonds){
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillRect(-3,-3,6,6);ctx.restore();
+  }
+
+  // Linha de saída e marca discreta de break.
+  ctx.globalAlpha=.22; ctx.strokeStyle='#f4d58f'; ctx.lineWidth=1;
+  ctx.setLineDash([5,8]); ctx.beginPath(); ctx.moveTo(270,82); ctx.lineTo(270,478); ctx.stroke(); ctx.setLineDash([]);
+  ctx.globalAlpha=1;
+
+  // Sombra fina do rebaixo do pano.
+  const shade=ctx.createRadialGradient(500,280,250,500,280,560);
+  shade.addColorStop(0,'rgba(0,0,0,0)');
+  shade.addColorStop(1,'rgba(0,0,0,.25)');
+  roundRect(ctx,66,66,868,428,12); ctx.fillStyle=shade; ctx.fill();
+
   ctx.restore();
 }
 function drawCueGuide(c,dir,pull){
