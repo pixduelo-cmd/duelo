@@ -6,7 +6,7 @@
   const pecas = document.getElementById('pecas');
   const aviso = document.getElementById('aviso');
   const acoes = document.getElementById('acoes');
-  const HUMAN = window.DP_SIDE || 'w', CPU = HUMAN === 'w' ? 'b' : 'w';
+  let HUMAN = window.DP_SIDE || 'w', CPU = HUMAN === 'w' ? 'b' : 'w';
   const DIR4 = [[-1,-1],[-1,1],[1,-1],[1,1]];
   let bd, sel = -1, legal = [], over = false, busy = false, chainFrom = -1, last = -1;
   let score = { w: 0, b: 0 };
@@ -172,7 +172,7 @@
     }, 320);
   }
   function click(i) {
-    if (over || busy) return;
+    if (over || busy || (window.DP_ONLINE && !window.DP_READY)) return;
     const tg = sel >= 0 ? targets() : new Set();
     if (tg.has(i)) {
       const from = sel;
@@ -214,6 +214,7 @@
   }
   window.DP_RESET = () => reset();
   function reset() {
+    if (window.DP_SIDE) { HUMAN = window.DP_SIDE; CPU = HUMAN === 'w' ? 'b' : 'w'; }
     initBoard(); sel = -1; legal = allMoves(bd, HUMAN); over = false; busy = false; chainFrom = -1; last = -1;
     aviso.textContent = 'Escolhe uma peça clara. A captura é obrigatória.';
     const btn = acoes.querySelector('#nova'); if (btn) btn.textContent = 'Recomeçar partida';
