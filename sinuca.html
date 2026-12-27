@@ -43,8 +43,8 @@
 'use strict';
 const canvas=document.getElementById('mesa'),ctx=canvas.getContext('2d');
 const status=document.getElementById('aviso'),groupStatus=document.getElementById('grupos'),shootButton=document.getElementById('tacada'),slider=document.getElementById('forca'),powerOut=document.getElementById('valorForca');
-const W=canvas.width,H=canvas.height,R=15,POCKET_R=18,POCKET_CAPTURE_R=30,MAX_PULL=170,AIM_LEN=520;
-const pockets=[{x:38,y:38},{x:500,y:38},{x:962,y:38},{x:38,y:502},{x:500,y:502},{x:962,y:502}];
+const W=canvas.width,H=canvas.height,R=15,POCKET_R=26,POCKET_CAPTURE_R=38,MAX_PULL=170,AIM_LEN=520;
+const pockets=[{x:27,y:27},{x:500,y:27},{x:973,y:27},{x:27,y:533},{x:500,y:533},{x:973,y:533}];
 const bounds={left:84,right:916,top:84,bottom:476};
 const colours={1:'#f1c23e',2:'#397db5',3:'#d95a4c',4:'#8c55a2',5:'#ed8b35',6:'#2f9858',7:'#8b3538',8:'#171a20',9:'#f1c23e',10:'#397db5',11:'#d95a4c',12:'#8c55a2',13:'#ed8b35',14:'#2f9858',15:'#8b3538'};
 let balls=[],aim={x:735,y:280},moving=false,current='player',score={player:0,cpu:0},pottedBalls=[],eightDropped=false,cueDropped=false,eightEligible=false,settleFrames=0,gameOver=false,cpuTimer=null,lastTime=0,groups={player:null,cpu:null},ballInHand=false,placementMode=false,dragShot=null;
@@ -179,7 +179,13 @@ function computerShot(){if(current!=='cpu'||gameOver||moving||onlineMode)return;
   let best=null;for(const target of targets)for(const p of pockets){let vx=p.x-target.x,vy=p.y-target.y,d=Math.hypot(vx,vy)||1;const tx=target.x-vx/d*(R*1.9),ty=target.y-vy/d*(R*1.9),a=Math.atan2(ty-c.y,tx-c.x),dist=Math.hypot(tx-c.x,ty-c.y);if(!best||dist<best.dist)best={a,dist};}
   const angle=best?best.a+(Math.random()-.5)*.12:0;strike(c,Math.cos(angle),Math.sin(angle),8.0);}
 function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
-function drawTable(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#4b321d';roundRect(ctx,20,20,960,520,24);ctx.fill();ctx.strokeStyle='#967142';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#167448';roundRect(ctx,55,55,890,450,16);ctx.fill();ctx.strokeStyle='#d4ae6a';ctx.lineWidth=7;ctx.stroke();for(const p of pockets){ctx.save();ctx.beginPath();ctx.fillStyle='#3a2417';ctx.arc(p.x,p.y,POCKET_R+4,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.fillStyle='#050b10';ctx.arc(p.x,p.y,POCKET_R,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.strokeStyle='rgba(176,126,68,.8)';ctx.lineWidth=2;ctx.arc(p.x,p.y,POCKET_R+2,0,Math.PI*2);ctx.stroke();ctx.restore();}
+function drawTable(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#4b321d';roundRect(ctx,20,20,960,520,24);ctx.fill();ctx.strokeStyle='#967142';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#167448';roundRect(ctx,55,55,890,450,16);ctx.fill();ctx.strokeStyle='#d4ae6a';ctx.lineWidth=7;ctx.stroke();for(const p of pockets){ctx.save();
+    ctx.shadowColor='rgba(0,0,0,.38)';ctx.shadowBlur=7;ctx.shadowOffsetY=2;
+    ctx.beginPath();ctx.fillStyle='#2a170d';ctx.arc(p.x,p.y,POCKET_R+5,0,Math.PI*2);ctx.fill();
+    ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+    ctx.beginPath();ctx.fillStyle='#020609';ctx.arc(p.x,p.y,POCKET_R,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.strokeStyle='rgba(186,136,74,.9)';ctx.lineWidth=2.5;ctx.arc(p.x,p.y,POCKET_R+2,0,Math.PI*2);ctx.stroke();
+    ctx.restore();}
   ctx.globalAlpha=.3;ctx.strokeStyle='#f3d38a';ctx.setLineDash([5,8]);ctx.beginPath();ctx.moveTo(270,84);ctx.lineTo(270,476);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
 function drawCueGuide(c,dir,pull){
   const ux=dir.x,uy=dir.y;
