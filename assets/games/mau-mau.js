@@ -237,5 +237,10 @@
   nova.addEventListener('click', () => { score = { me: 0, cpu: 0 }; nova.textContent = 'Nova partida'; newRound(false); });
   for (const c of ['r', 'y', 'b', 'g']) { const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.setAttribute('aria-label', CNAME[c]); escolheCor.appendChild(b); }
   acoes.append(comprar, mau, nova);
+  window.DP_GAME={
+    setSide(side){},
+    getState(){return {deck,discard,hand,colour,turn,pending2,busy:typeof busy==='string'?busy:false,over,score,mauProtected};},
+    setState(st){deck=st.deck||[];discard=st.discard||[];hand=st.hand||hand;colour=st.colour;turn=st.turn||'me';pending2=st.pending2||0;busy=st.busy||false;over=!!st.over;score=st.score||score;mauProtected=!!st.mauProtected;render();}
+  };
   newRound(false);
 })();
