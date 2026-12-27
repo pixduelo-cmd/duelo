@@ -111,25 +111,30 @@ function shadeBall(b){
   octx.putImageData(frameImg,0,0);
 }
 function drawBall(b){shadeBall(b);ctx.fillStyle='rgba(5,28,17,.3)';ctx.beginPath();ctx.ellipse(b.x+2.5,b.y+3.5,R*1.02,R*.96,0,0,Math.PI*2);ctx.fill();ctx.drawImage(off,b.x-RC,b.y-RC);}
-function drawOpponentMarks(){
-  const ownGroup=groups[localPlayer];
-  const opponent=otherPlayer(localPlayer);
-  const opponentGroup=groups[opponent];
-  if(!opponentGroup) return;
+function drawOpponentMarks(c,dir){
+  if(!c||!dir||current!==localPlayer||moving||gameOver||placementMode)return;
+  const opponentGroup=groups[otherPlayer(localPlayer)];
+  if(!opponentGroup)return;
+  let hit=null,best=Infinity;
+  for(const b of balls){
+    if(b.cue||b.eight||b.fora||b.group!==opponentGroup)continue;
+    const ox=b.x-c.x,oy=b.y-c.y,p=ox*dir.x+oy*dir.y;
+    if(p<=0)continue;
+    const side=Math.abs(ox*dir.y-oy*dir.x);
+    if(side<=R*1.02&&p<best){best=p;hit=b;}
+  }
+  if(!hit)return;
   ctx.save();
   ctx.lineWidth=Math.max(3,R*.18);
   ctx.lineCap='round';
   ctx.strokeStyle='#ff3030';
-  ctx.shadowColor='rgba(0,0,0,.85)';
+  ctx.shadowColor='rgba(0,0,0,.9)';
   ctx.shadowBlur=3;
-  for(const b of balls){
-    if(b.cue||b.eight||b.fora||b.group!==opponentGroup) continue;
-    const d=R*.62;
-    ctx.beginPath();
-    ctx.moveTo(b.x-d,b.y-d);ctx.lineTo(b.x+d,b.y+d);
-    ctx.moveTo(b.x+d,b.y-d);ctx.lineTo(b.x-d,b.y+d);
-    ctx.stroke();
-  }
+  const d=R*.62;
+  ctx.beginPath();
+  ctx.moveTo(hit.x-d,hit.y-d);ctx.lineTo(hit.x+d,hit.y+d);
+  ctx.moveTo(hit.x+d,hit.y-d);ctx.lineTo(hit.x-d,hit.y+d);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -188,24 +193,40 @@ function step(t){if(!moving)return;if(onlineMode&&current!==localPlayer)return;i
   if(balls.every(b=>Math.hypot(b.vx,b.vy)<.05)){settleFrames++;if(settleFrames>12){moving=false;if(!onlineMode||current===localPlayer){finishTurn();if(onlineMode)sendState();}else{syncUI('Tacada do adversário concluída.');}}}else settleFrames=0;}
 function finishTurn(){if(eightDropped){gameOver=true;clearInterval(turnTimer);turnDeadline=0;const won=eightEligible&&!cueDropped,winner=won?current:otherPlayer(current);score[winner]++;const msg=won?(current==='player'?'Encaçapaste a bola 8 depois de limpar o teu grupo.':'O computador limpou o grupo e encaçapou a bola 8.'):(current==='player'?'Encaçapaste a bola 8 antes de limpar o teu grupo, ou cometeste falta.':'O computador encaçapou a bola 8 antes de limpar o grupo, ou cometeu falta.');syncUI(msg);openResult(winner==='player',msg);shootButton.textContent='Nova partida';shootButton.disabled=false;if(onlineMode)sendState();return;}
   const scratched=cueDropped;
-  if(!scratched&&pottedBalls.length&&groups.player===null){const first=pottedBalls.find(b=>b&&b.group)?.group;if(first){groups[current]=first;groups[otherPlayer(current)]=first==='solid'?'stripe':'solid';}}
+  const shooter=current;
+  if(!scratched&&pottedBalls.length&&groups.player===null){
+    const first=pottedBalls.find(b=>b&&!b.eight&&!b.cue&&b.group)?.group;
+    if(first){groups[shooter]=first;groups[otherPlayer(shooter)]=first==='solid'?'stripe':'solid';}
+  }
+  const shooterGroup=groups[shooter];
+  const ownPotted=!scratched&&pottedBalls.some(b=>b&&!b.eight&&!b.cue&&b.group===shooterGroup);
+  const keepTurn=!scratched&&ownPotted;
   if(onlineMode){
     turnStartedAt=Date.now();
-    // Publica o estado final já com os grupos definidos e a vez claramente transferida.
-    current=otherPlayer(current);
-    ballInHand=scratched;
-    placementMode=scratched&&current==='player';
-    if(!scratched){ballInHand=false;placementMode=false;}
+    if(!keepTurn){
+      current=otherPlayer(shooter);
+      ballInHand=scratched;
+      placementMode=scratched&&current==='player';
+    }else{
+      current=shooter;
+      ballInHand=false;
+      placementMode=false;
+    }
+    if(!scratched&&!keepTurn){ballInHand=false;placementMode=false;}
     syncUI(scratched
       ? (current==='player'?'Falta: a branca caiu. Coloca-a num ponto livre.':'Falta do adversário. A vez passou para ti.')
-      : (current==='player'?'Fim da tacada. É a tua vez.':'Fim da tacada. A vez passou para o adversário.'));
+      : (keepTurn?'Boa! Encaçapaste uma bola do teu grupo. Continuas a jogar.':(current==='player'?'Fim da tacada. É a tua vez.':'Fim da tacada. A vez passou para o adversário.')));
     return;
   }
-  if(scratched){current=otherPlayer(current);turnStartedAt=Date.now();ballInHand=true;placementMode=current==='player';}
-  const myGroup=groups[current],ownPotted=!scratched&&pottedBalls.some(b=>myGroup===null||b.group===myGroup);
-  if(!scratched&&!ownPotted){current=otherPlayer(current);turnStartedAt=Date.now();}
+  if(scratched){
+    current=otherPlayer(shooter);turnStartedAt=Date.now();ballInHand=true;placementMode=current==='player';
+  }else if(!keepTurn){
+    current=otherPlayer(shooter);turnStartedAt=Date.now();ballInHand=false;placementMode=false;
+  }else{
+    current=shooter;turnStartedAt=Date.now();ballInHand=false;placementMode=false;
+  }
   if(scratched){syncUI(current==='player'?'Falta: a branca caiu. Toca num ponto livre da mesa para a colocares.':'Falta do jogador. O computador coloca a branca e recebe a bola na mão.');}
-  else if(ownPotted){syncUI('Encaçapaste uma bola do teu grupo e continuas.');}
+  else if(keepTurn){syncUI('Encaçapaste uma bola do teu grupo. Continuas a jogar.');}
   else{syncUI(current==='player'?'Nenhuma bola do teu grupo foi encaçapada. É a tua vez.':'Nenhuma bola do grupo do computador foi encaçapada. Vez do computador.');}
   if(current==='cpu'&&!gameOver&&!onlineMode)cpuTimer=setTimeout(computerShot,850);}
 function pointSegDistance(px,py,ax,ay,bx,by){const sx=bx-ax,sy=by-ay,den=sx*sx+sy*sy||1,k=Math.max(0,Math.min(1,((px-ax)*sx+(py-ay)*sy)/den));return Math.hypot(px-(ax+k*sx),py-(ay+k*sy));}
@@ -304,9 +325,9 @@ function desenharGuia(branca,angulo,bolas){
 }
 function fimDaMira(branca,angulo,bolas){const dx=Math.cos(angulo),dy=Math.sin(angulo);let t=1200;if(dx)t=Math.min(t,((dx>0?PLAY_W-R:R)-branca.x)/dx);if(dy)t=Math.min(t,((dy>0?PLAY_H-R:R)-branca.y)/dy);for(const b of bolas){if(b===branca||b.fora)continue;const ox=b.x-branca.x,oy=b.y-branca.y,p=ox*dx+oy*dy,q=4*R*R-(ox*ox+oy*oy-p*p);if(p>0&&q>0)t=Math.min(t,p-Math.sqrt(q));}return{x:branca.x+dx*t,y:branca.y+dy*t};}
 function drawCueGuide(c,dir,pull){const ux=dir.x,uy=dir.y;ctx.save();const pullLen=Math.max(24,Math.min(MAX_PULL,pull||0)),cueStart=pullLen+R+8,cueEnd=cueStart+150,sx=c.x-ux*cueStart,sy=c.y-uy*cueStart,ex=c.x-ux*cueEnd,ey=c.y-uy*cueEnd,px=-uy,py=ux;ctx.lineCap='round';ctx.strokeStyle='rgba(67,38,18,.95)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(sx+px*1.8,sy+py*1.8);ctx.lineTo(ex+px*.6,ey+py*.6);ctx.stroke();ctx.strokeStyle='rgba(214,161,87,.98)';ctx.lineWidth=4.5;linha(sx,sy,ex,ey);ctx.strokeStyle='rgba(248,232,190,.98)';ctx.lineWidth=2;linha(sx,sy,c.x-ux*(R+3),c.y-uy*(R+3));ctx.restore();ctx.save();desenharGuia(c,Math.atan2(uy,ux),balls);ctx.restore();}
-function draw(){drawTable();for(const b of balls)drawBall(b);drawOpponentMarks();
+function draw(){drawTable();for(const b of balls)drawBall(b);
   if(placementMode&&!cue()){const x=Math.max(bounds.left+R,Math.min(bounds.right-R,aim.x)),y=Math.max(bounds.top+R,Math.min(bounds.bottom-R,aim.y));ctx.globalAlpha=.5;ctx.beginPath();ctx.fillStyle='#fffdf4';ctx.arc(x,y,R,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#ffcf3f';ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(x,y,R+4,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
-  const c=cue();if(c&&current===localPlayer&&!moving&&!gameOver&&!placementMode){const dx=aim.x-c.x,dy=aim.y-c.y,len=Math.hypot(dx,dy)||1;drawCueGuide(c,{x:dx/len,y:dy/len},dragShot&&dragShot.dir&&dragShot.moved?dragShot.power*MAX_PULL:0);}}
+  const c=cue();if(c&&current===localPlayer&&!moving&&!gameOver&&!placementMode){const dx=aim.x-c.x,dy=aim.y-c.y,len=Math.hypot(dx,dy)||1;const dir={x:dx/len,y:dy/len};drawCueGuide(c,dir,dragShot&&dragShot.dir&&dragShot.moved?dragShot.power*MAX_PULL:0);drawOpponentMarks(c,dir);}}
 function frame(t){if(t-lastTime>16){step(t);draw();lastTime=t;}requestAnimationFrame(frame);}
 reset();requestAnimationFrame(frame);
 window.dpState=()=>({aim:{x:aim.x,y:aim.y},dir:dragShot&&dragShot.dir?{x:dragShot.dir.x,y:dragShot.dir.y}:null,power:dragShot?dragShot.power:null,moving,current,groups:{...groups}});
