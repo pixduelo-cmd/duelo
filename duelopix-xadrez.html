@@ -7,7 +7,13 @@
 <meta name="description" content="Jogo de xadrez contra o computador, sem dinheiro. Jogue com as brancas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="assets/site.css">
-</head>
+<style>
+.online-room{margin:0 0 22px;padding:16px 18px;border:1px solid #dce7df;border-radius:18px;background:#fff;display:flex;justify-content:space-between;gap:18px;align-items:center;box-shadow:0 12px 30px rgba(23,41,35,.06)}
+.online-room strong,.online-room small{display:block}.online-room strong{margin-top:4px}.online-room small{color:#718078;margin-top:3px}
+.online-actions{display:flex;gap:8px;align-items:center}.online-actions input{width:90px;padding:11px 10px;border:1px solid #dce7df;border-radius:10px;text-transform:uppercase;font-weight:800;letter-spacing:2px}
+.online-actions .secondary{background:#f3f7f4;color:#174333}.online-wait{display:none;margin-top:7px;color:#2d7158;font-weight:800}
+.online-room.waiting .online-wait{display:block}@media(max-width:720px){.online-room{display:block}.online-actions{margin-top:12px;flex-wrap:wrap}.online-actions input{flex:1}}
+</style></head>
 <body data-game="duelopix-xadrez">
 <header class="site-header">
   <div class="site-bar">
@@ -17,8 +23,10 @@
   </div>
 </header>
 <main class="game-page">
-  <header class="game-header"><div><span class="game-kicker">Partida local</span><h1>Xadrez</h1><p>Joga com as brancas e prepara a tua próxima jogada contra o computador.</p></div><span class="game-badge">Contra o computador</span></header>
-  <div class="game-layout">
+  <header class="game-header"><div><span class="game-kicker">Duelo online</span><h1>Xadrez</h1><p>Joga contra o computador ou enfrenta outro jogador em 1 vs 1.</p></div><span class="game-badge">1 vs 1 ou computador</span></header>
+  <div class="online-room" id="onlineRoom">
+<div><span class="pill">Jogar com amigo</span><strong id="onlineStatus">Partida contra o computador</strong><small id="onlineHelp">Cria uma sala e envia o código ao teu amigo.</small><div class="online-wait" id="onlineWait">Aguardando o outro jogador entrar…</div></div>
+<div class="online-actions"><input id="roomCode" maxlength="6" placeholder="CÓDIGO" aria-label="Código da sala"><button id="createRoom" class="game-button">Criar sala</button><button id="joinRoom" class="game-button secondary">Entrar</button><button id="copyRoom" class="game-button secondary">Copiar</button></div></div><div class="game-layout">
     <section class="play-panel" aria-label="Tabuleiro de xadrez">
       <p id="aviso" class="game-notice" aria-live="polite"></p>
       <div class="chess-frame"><div id="tab"></div></div>
@@ -32,64 +40,79 @@
     </aside>
   </div>
 </main>
-<footer class="site-footer">DueloPix · Xadrez contra o computador.</footer>
+<footer class="site-footer">DueloPix · Xadrez · computador ou 1 vs 1 online.</footer>
 <script src="lib/chess.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const fig={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},valor={p:1,n:3,b:3.2,r:5,q:9,k:0};
 const nome={k:'rei',q:'dama',r:'torre',b:'bispo',n:'cavalo',p:'peão'};
 let jogo,sel,espera;
-function nova(){clearTimeout(espera);jogo=new Chess();sel=null;tela()}
-function nota(){
-  return jogo.board().flat().reduce((s,p)=>p?s+(p.color==='b'?1:-1)*valor[p.type]:s,0);
+let ws=null,onlineMode=false,localColor='w',onlineReady=false,onlineRoom='';
+const onlineURL='wss://duelopix-multiplayer.duelopix.workers.dev/room/';
+function setOnline(a,b,waiting=false){$('onlineStatus').textContent=a;$('onlineHelp').textContent=b||'';$('onlineRoom').classList.toggle('waiting',waiting)}
+function makeRoom(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function roomUrl(c){return location.origin+location.pathname+'?room='+encodeURIComponent(c)}
+function leaveRoom(){try{ws?.send(JSON.stringify({type:'leave'}))}catch{}try{ws?.close()}catch{}ws=null;onlineMode=false;onlineReady=false;onlineRoom='';history.replaceState(null,'',location.pathname);setOnline('Partida contra o computador','Cria uma sala e envia o código ao teu amigo.');$('createRoom').disabled=false;$('joinRoom').disabled=false;$('roomCode').disabled=false;$('roomCode').value='';$('asideText').textContent='Tu jogas com as brancas. O computador responde automaticamente depois de cada lance.';nova()}
+function connectRoom(code,creating=false){
+ if(ws||onlineMode)return;
+ code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(code.length<4)return;
+ onlineMode=true;onlineReady=false;onlineRoom=code;$('roomCode').value=code;history.replaceState(null,'',location.pathname+'?room='+code);
+ $('createRoom').disabled=true;$('joinRoom').disabled=true;$('roomCode').disabled=true;setOnline(creating?'Sala criada':'A entrar…',creating?'Aguardando outro jogador…':'Aguarda a ligação…',true);
+ ws=new WebSocket(onlineURL+code+'?mode='+(creating?'create':'join'));
+ ws.onmessage=e=>{
+  let m;try{m=JSON.parse(e.data)}catch{return}
+  if(m.type==='full'){setOnline('Sala cheia','Esta sala já tem 2 jogadores.');leaveRoom();return}
+  if(m.type==='welcome'){
+    localColor=m.role==='player'?'w':'b';
+    if(m.players===1)setOnline('Sala criada','Envia o código '+code+' ao teu amigo.',true);
+    else{onlineReady=true;setOnline('Partida online pronta','Tu jogas com '+(localColor==='w'?'brancas':'pretas')+'.');$('asideText').textContent='Partida 1 vs 1. Só podes mover as tuas peças.';sendState()}
+  }
+  if(m.type==='ready'){onlineReady=true;setOnline('1 vs 1 online','Tu jogas com '+(localColor==='w'?'brancas':'pretas')+'.');$('asideText').textContent='Partida 1 vs 1. Só podes mover as tuas peças.';sendState()}
+  if(m.type==='state'&&m.state)applyNet(m.state);
+  if(m.type==='opponent_left'){setOnline('Vitória por abandono','O outro jogador saiu da sala.');alert('O outro jogador abandonou. Vitória por abandono.');leaveRoom()}
+ };
+ ws.onclose=()=>{if(onlineMode){onlineReady=false;setOnline('Ligação terminada','A sala foi encerrada.');$('createRoom').disabled=false;$('joinRoom').disabled=false;$('roomCode').disabled=false}};
 }
+function sendState(){if(!ws||ws.readyState!==WebSocket.OPEN||!onlineReady)return;ws.send(JSON.stringify({type:'state',state:{fen:jogo.fen()}}))}
+function applyNet(st){if(!st?.fen)return;try{jogo=new Chess(st.fen());sel=null;tela()}catch{}}
+$('createRoom').onclick=async()=>{const code=makeRoom();try{const r=await fetch('https://duelopix-multiplayer.duelopix.workers.dev/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:code})});if(!r.ok)throw 0;connectRoom(code,true)}catch{setOnline('Não foi possível criar a sala','Tenta novamente.')}};
+$('joinRoom').onclick=()=>connectRoom($('roomCode').value,false);
+$('copyRoom').onclick=()=>{if(onlineRoom)navigator.clipboard?.writeText(roomUrl(onlineRoom))};
+$('roomCode').onkeydown=e=>{if(e.key==='Enter')connectRoom($('roomCode').value,false)};
+function nova(){clearTimeout(espera);jogo=new Chess();sel=null;tela();if(onlineMode&&onlineReady)sendState()}
+function nota(){return jogo.board().flat().reduce((s,p)=>p?s+(p.color==='b'?1:-1)*valor[p.type]:s,0)}
 function busca(prof,alfa,beta){
-  if(jogo.in_checkmate())return jogo.turn()==='w'?100+prof:-100-prof;
-  if(jogo.in_draw())return 0;
-  if(!prof)return nota();
-  const max=jogo.turn()==='b';
-  for(const m of jogo.moves()){
-    jogo.move(m);const v=busca(prof-1,alfa,beta);jogo.undo();
-    if(max)alfa=Math.max(alfa,v);else beta=Math.min(beta,v);
-    if(alfa>=beta)break;
-  }
-  return max?alfa:beta;
+ if(jogo.in_checkmate())return jogo.turn()==='w'?100+prof:-100-prof;
+ if(jogo.in_draw())return 0;if(!prof)return nota();
+ const max=jogo.turn()==='b';
+ for(const m of jogo.moves()){jogo.move(m);const v=busca(prof-1,alfa,beta);jogo.undo();if(max)alfa=Math.max(alfa,v);else beta=Math.min(beta,v);if(alfa>=beta)break}
+ return max?alfa:beta
 }
-function computador(){
-  let melhor,top=-Infinity;
-  for(const m of jogo.moves()){
-    jogo.move(m);const v=busca(1,-Infinity,Infinity)+Math.random()*.2;jogo.undo();
-    if(v>top){top=v;melhor=m}
-  }
-  jogo.move(melhor);tela();
-}
+function computador(){if(onlineMode||jogo.game_over()||jogo.turn()!=='b')return;let melhor,top=-Infinity;for(const m of jogo.moves()){jogo.move(m);const v=busca(1,-Infinity,Infinity)+Math.random()*.2;jogo.undo();if(v>top){top=v;melhor=m}}jogo.move(melhor);tela()}
 function toque(casa){
-  if(jogo.turn()!=='w'||jogo.game_over())return;
-  if(sel&&jogo.move({from:sel,to:casa,promotion:'q'})){
-    sel=null;tela();
-    if(!jogo.game_over())espera=setTimeout(computador,300);
-    return;
-  }
-  const p=jogo.get(casa);sel=p&&p.color==='w'?casa:null;tela();
+ if(jogo.game_over())return;
+ if(onlineMode&&(!onlineReady||jogo.turn()!==localColor))return;
+ if(!onlineMode&&jogo.turn()!=='w')return;
+ if(sel){
+  const feito=jogo.move({from:sel,to:casa,promotion:'q'});
+  if(feito){sel=null;tela();if(onlineMode)sendState();else if(!jogo.game_over())espera=setTimeout(computador,300);return}
+ }
+ const p=jogo.get(casa);sel=p&&p.color===(onlineMode?localColor:'w')?casa:null;tela()
 }
 function tela(){
-  const alvos=sel?jogo.moves({square:sel,verbose:true}).map(m=>m.to):[];
-  $('tab').innerHTML='';
-  jogo.board().forEach((linha,y)=>linha.forEach((p,x)=>{
-    const casa='abcdefgh'[x]+(8-y),b=document.createElement('button');
-    b.className=[(x+y)%2?'e':'',casa===sel?'sel':'',alvos.includes(casa)?'alvo':''].filter(Boolean).join(' ');
-    b.setAttribute('aria-label',casa+(p?' '+nome[p.type]+(p.color==='w'?' branco':' preto'):''));
-    if(p){
-      b.textContent=fig[p.type]+'\uFE0E';
-      b.style.color=p.color==='w'?'#fff':'#111';
-      if(p.color==='w')b.style.textShadow='0 0 2px #000,0 0 2px #000,0 0 3px #000';
-    }
-    b.onclick=()=>toque(casa);$('tab').append(b);
-  }));
-  const vez=jogo.turn()==='w';
-  $('aviso').textContent=jogo.in_checkmate()?(vez?'Xeque-mate. O computador venceu.':'Xeque-mate. Você venceu!'):jogo.in_draw()||jogo.in_stalemate()||jogo.in_threefold_repetition()?'Empate.':vez?(jogo.in_check()?'Estás em xeque.':'É a tua vez, com as brancas.'):'O computador está a pensar.';
+ const alvos=sel?jogo.moves({square:sel,verbose:true}).map(m=>m.to):[];$('tab').innerHTML='';
+ jogo.board().forEach((linha,y)=>linha.forEach((p,x)=>{
+  const casa='abcdefgh'[x]+(8-y),b=document.createElement('button');
+  b.className=[(x+y)%2?'e':'',casa===sel?'sel':'',alvos.includes(casa)?'alvo':''].filter(Boolean).join(' ');
+  b.setAttribute('aria-label',casa+(p?' '+nome[p.type]+(p.color==='w'?' branco':' preto'):''));
+  if(p){b.textContent=fig[p.type]+'\uFE0E';b.style.color=p.color==='w'?'#fff':'#111';if(p.color==='w')b.style.textShadow='0 0 2px #000,0 0 2px #000,0 0 3px #000'}
+  b.onclick=()=>toque(casa);$('tab').append(b)
+ }));
+ const vez=jogo.turn(),localTurn=onlineMode?vez===localColor:vez==='w';
+ $('aviso').textContent=jogo.in_checkmate()?(vez===localColor?'Xeque-mate. Venceste!':'Xeque-mate. Perdeste.'):(jogo.in_draw()||jogo.in_stalemate()||jogo.in_threefold_repetition()?'Empate.':onlineMode?(localTurn?(jogo.in_check()?'Estás em xeque. É a tua vez.':'É a tua vez.'):'É a vez do adversário.'):(vez==='w'?(jogo.in_check()?'Estás em xeque.':'É a tua vez, com as brancas.'):'O computador está a pensar.'));
 }
 $('nova').onclick=nova;
+const initialRoom=new URLSearchParams(location.search).get('room');if(initialRoom)setTimeout(()=>connectRoom(initialRoom,false),0);
 nova();
 </script>
 </body>
