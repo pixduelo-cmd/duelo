@@ -106,6 +106,17 @@ function shadeBall(b){
   octx.putImageData(frameImg,0,0);
 }
 function drawBall(b){shadeBall(b);ctx.fillStyle='rgba(5,28,17,.3)';ctx.beginPath();ctx.ellipse(b.x+2.5,b.y+3.5,R*1.02,R*.96,0,0,Math.PI*2);ctx.fill();ctx.drawImage(off,b.x-RC,b.y-RC);}
+function drawOpponentMarks(){
+  const own=groups[localPlayer],opp=own?otherPlayer(localPlayer):null,oppGroup=opp?groups[opp]:null;
+  if(!oppGroup)return;
+  ctx.save();ctx.strokeStyle='rgba(255,70,70,.95)';ctx.lineWidth=2.4;ctx.lineCap='round';
+  for(const b of balls){
+    if(b.cue||b.eight||b.fora||b.group!==oppGroup)continue;
+    const d=R*.48;
+    ctx.beginPath();ctx.moveTo(b.x-d,b.y-d);ctx.lineTo(b.x+d,b.y+d);ctx.moveTo(b.x+d,b.y-d);ctx.lineTo(b.x-d,b.y+d);ctx.stroke();
+  }
+  ctx.restore();
+}
 
 function newBall(x,y,props){const b=Object.assign({x,y,vx:0,vy:0,q:[0,0,0,1]},props);b.tex=makeTexture(b);return b;}
 function reset(){clearTimeout(cpuTimer);balls=[];score={player:0,cpu:0};groups={player:null,cpu:null};pottedBalls=[];eightDropped=false;cueDropped=false;eightEligible=false;settleFrames=0;gameOver=false;moving=false;current='player';ballInHand=false;placementMode=false;dragShot=null;shootButton.textContent='Jogar tacada';balls.push(newBall(270,280,{cue:true}));const rack=[[1],[9,2],[3,8,10],[11,4,12,5],[6,13,7,14,15]];for(let col=0;col<rack.length;col++)for(let row=0;row<rack[col].length;row++){const n=rack[col][row];balls.push(newBall(690+col*31,280+(row-col/2)*27,{id:n,eight:n===8,group:n<=7?'solid':n>=9?'stripe':null}));}aim={x:735,y:280};slider.value=65;powerOut.value='65%';powerOut.textContent='65%';syncUI('Toca na mesa para apontar e arrasta para trás para carregar a tacada.');draw();}
@@ -220,7 +231,7 @@ function desenharGuia(branca,angulo,bolas){
 }
 function fimDaMira(branca,angulo,bolas){const dx=Math.cos(angulo),dy=Math.sin(angulo);let t=1200;if(dx)t=Math.min(t,((dx>0?PLAY_W-R:R)-branca.x)/dx);if(dy)t=Math.min(t,((dy>0?PLAY_H-R:R)-branca.y)/dy);for(const b of bolas){if(b===branca||b.fora)continue;const ox=b.x-branca.x,oy=b.y-branca.y,p=ox*dx+oy*dy,q=4*R*R-(ox*ox+oy*oy-p*p);if(p>0&&q>0)t=Math.min(t,p-Math.sqrt(q));}return{x:branca.x+dx*t,y:branca.y+dy*t};}
 function drawCueGuide(c,dir,pull){const ux=dir.x,uy=dir.y;ctx.save();const pullLen=Math.max(24,Math.min(MAX_PULL,pull||0)),cueStart=pullLen+R+8,cueEnd=cueStart+150,sx=c.x-ux*cueStart,sy=c.y-uy*cueStart,ex=c.x-ux*cueEnd,ey=c.y-uy*cueEnd,px=-uy,py=ux;ctx.lineCap='round';ctx.strokeStyle='rgba(67,38,18,.95)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(sx+px*1.8,sy+py*1.8);ctx.lineTo(ex+px*.6,ey+py*.6);ctx.stroke();ctx.strokeStyle='rgba(214,161,87,.98)';ctx.lineWidth=4.5;linha(sx,sy,ex,ey);ctx.strokeStyle='rgba(248,232,190,.98)';ctx.lineWidth=2;linha(sx,sy,c.x-ux*(R+3),c.y-uy*(R+3));ctx.restore();ctx.save();desenharGuia(c,Math.atan2(uy,ux),balls);ctx.restore();}
-function draw(){drawTable();for(const b of balls)drawBall(b);
+function draw(){drawTable();for(const b of balls)drawBall(b);drawOpponentMarks();
   if(placementMode&&!cue()){const x=Math.max(bounds.left+R,Math.min(bounds.right-R,aim.x)),y=Math.max(bounds.top+R,Math.min(bounds.bottom-R,aim.y));ctx.globalAlpha=.5;ctx.beginPath();ctx.fillStyle='#fffdf4';ctx.arc(x,y,R,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#ffcf3f';ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(x,y,R+4,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
   const c=cue();if(c&&current===localPlayer&&!moving&&!gameOver&&!placementMode){const dx=aim.x-c.x,dy=aim.y-c.y,len=Math.hypot(dx,dy)||1;drawCueGuide(c,{x:dx/len,y:dy/len},dragShot&&dragShot.dir&&dragShot.moved?dragShot.power*MAX_PULL:0);}}
 function frame(t){if(t-lastTime>16){step(t);draw();lastTime=t;}requestAnimationFrame(frame);}
