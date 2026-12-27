@@ -182,7 +182,7 @@
     setTimeout(cpuTurn, 750);
   }
   function cpuTurn() {
-    if (over || turn !== 'cpu') return;
+    if (window.DP_ONLINE || over || turn !== 'cpu') return;
     busy = true; render();
     setTimeout(() => {
       busy = false;
@@ -240,7 +240,7 @@
   window.DP_GAME={
     setSide(side){},
     getState(){return {deck,discard,hand,colour,turn,pending2,busy:typeof busy==='string'?busy:false,over,score,mauProtected};},
-    setState(st){deck=st.deck||[];discard=st.discard||[];hand=st.hand||hand;colour=st.colour;turn=st.turn||'me';pending2=st.pending2||0;busy=st.busy||false;over=!!st.over;score=st.score||score;mauProtected=!!st.mauProtected;render();}
+    setState(st,from){const swap=from&&window.DP_SIDE&&from!==window.DP_SIDE;deck=st.deck||[];discard=st.discard||[];hand=st.hand||hand;if(swap)hand={me:hand.cpu,cpu:hand.me};colour=st.colour;turn=st.turn||'me';if(swap)turn=turn==='me'?'cpu':'me';pending2=st.pending2||0;busy=st.busy||false;over=!!st.over;score=st.score||score;if(swap)score={me:score.cpu,cpu:score.me};mauProtected=!!st.mauProtected;render();}
   };
   newRound(false);
 })();
