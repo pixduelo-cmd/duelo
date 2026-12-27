@@ -117,5 +117,10 @@
     nova.textContent = 'Novo duelo';
     resetBall(); hide(); phaseText();
   }
+  window.DP_GAME={
+    setSide(side){if(side==='cpu'){state.phase='def';}},
+    getState(){return JSON.parse(JSON.stringify(state));},
+    setState(st){Object.assign(state,st||{});pipCount();phaseText();}
+  };
   reset();
 })();
