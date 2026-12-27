@@ -111,13 +111,23 @@ function shadeBall(b){
 }
 function drawBall(b){shadeBall(b);ctx.fillStyle='rgba(5,28,17,.3)';ctx.beginPath();ctx.ellipse(b.x+2.5,b.y+3.5,R*1.02,R*.96,0,0,Math.PI*2);ctx.fill();ctx.drawImage(off,b.x-RC,b.y-RC);}
 function drawOpponentMarks(){
-  const own=groups[localPlayer],opp=own?otherPlayer(localPlayer):null,oppGroup=opp?groups[opp]:null;
-  if(!oppGroup)return;
-  ctx.save();ctx.strokeStyle='rgba(255,70,70,.95)';ctx.lineWidth=2.4;ctx.lineCap='round';
+  const ownGroup=groups[localPlayer];
+  const opponent=otherPlayer(localPlayer);
+  const opponentGroup=groups[opponent];
+  if(!opponentGroup) return;
+  ctx.save();
+  ctx.lineWidth=Math.max(3,R*.18);
+  ctx.lineCap='round';
+  ctx.strokeStyle='#ff3030';
+  ctx.shadowColor='rgba(0,0,0,.85)';
+  ctx.shadowBlur=3;
   for(const b of balls){
-    if(b.cue||b.eight||b.fora||b.group!==oppGroup)continue;
-    const d=R*.48;
-    ctx.beginPath();ctx.moveTo(b.x-d,b.y-d);ctx.lineTo(b.x+d,b.y+d);ctx.moveTo(b.x+d,b.y-d);ctx.lineTo(b.x-d,b.y+d);ctx.stroke();
+    if(b.cue||b.eight||b.fora||b.group!==opponentGroup) continue;
+    const d=R*.62;
+    ctx.beginPath();
+    ctx.moveTo(b.x-d,b.y-d);ctx.lineTo(b.x+d,b.y+d);
+    ctx.moveTo(b.x+d,b.y-d);ctx.lineTo(b.x-d,b.y+d);
+    ctx.stroke();
   }
   ctx.restore();
 }
