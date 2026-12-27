@@ -41,6 +41,7 @@
 const GAME=(document.body.dataset.game||location.pathname.split('/').pop().replace('.html',''))||'game';
 const WORKER='https://duelopix-multiplayer.duelopix.workers.dev';
 let ws=null,room='',ready=false,ended=false;
+window.DP_ONLINE=false;window.DP_READY=false;window.DP_SIDE='X';window.DP_REPLAY=false;
 const main=document.querySelector('.play-panel');
 if(!main)return;
 const box=document.createElement('div');box.className='online-room';box.innerHTML='<div class="online-room-title">Jogar com amigo</div><div class="online-room-row"><button type="button" id="onlineCriar">Criar sala</button><input id="onlineCodigo" maxlength="6" placeholder="Código"><button type="button" id="onlineEntrar">Entrar</button></div><p id="onlineEstado" class="action-status">Cria uma sala ou entra com um código.</p>';
@@ -60,12 +61,15 @@ async function connect(id,create){
   ws=new WebSocket(WORKER.replace('https:','wss:')+'/room/'+encodeURIComponent(id)+'?mode='+(create?'create':'join'));
   ws.onopen=()=>{ready=true;msg(create?'Sala criada. Envia este código ao adversário.':'Entraste na sala. A partida está online.');};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+   if(m.type==='welcome'||m.type==='ready'){const side=m.role==='player'?'X':'O';window.DP_ONLINE=true;window.DP_SIDE=side;window.DP_READY=(m.players||2)>=2;msg(window.DP_READY?'1 vs 1 online. É a tua vez quando chegar a tua vez.':'Aguardando o segundo jogador…');if(window.DP_RESET)window.DP_RESET();return}
+   if(m.type==='input'&&m.key){const parts=m.key.split(':');if(parts[0]==='galo'){const el=document.getElementById(parts[0])?.querySelectorAll('button')[+parts[1]];if(el){window.DP_REPLAY=true;el.click();window.DP_REPLAY=false;}}return}
    if(m.type==='opponent_left'&&!ended){ended=true;modal('O outro jogador abandonou a partida. A vitória é tua.');msg('Vitória por abandono.');}
   };
   ws.onerror=()=>msg('Não foi possível ligar à sala.');
   ws.onclose=()=>{if(ready&&!ended){ended=true;modal('O outro jogador saiu da partida. A vitória é tua.');msg('Vitória por abandono.')}ready=false};
  }catch(e){msg('Não foi possível criar/entrar na sala. Tenta novamente.')}
 }
+main.addEventListener('click',e=>{if(!window.DP_ONLINE||!window.DP_READY||window.DP_REPLAY)return;const b=e.target.closest('button');if(!b||box.contains(b))return;const p=b.parentElement;if(p&&p.id==='galo'){const i=[...p.querySelectorAll('button')].indexOf(b);if(i>=0&&ws?.readyState===1)ws.send(JSON.stringify({type:'input',key:'galo:'+i}));}});
 document.getElementById('onlineCriar').onclick=()=>{const id=randomCode();connect(id,true)};
 document.getElementById('onlineEntrar').onclick=()=>{const id=code.value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(id)){msg('Código inválido. Usa 6 caracteres.');return}connect(id,false)};
 window.addEventListener('pagehide',()=>{if(ws&&ws.readyState===1){try{ws.send(JSON.stringify({type:'leave'}))}catch{};ws.close()}});
